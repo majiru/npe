@@ -1,7 +1,7 @@
 #include <unistd.h>
 
 void
-usleep(unsigned us)
+usleep(useconds_t us)
 {
-	nsleep((uvlong)us*1000ULL);
+	npe_nsleep((uvlong)us*1000ULL);
 }

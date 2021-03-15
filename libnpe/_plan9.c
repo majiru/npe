@@ -1,13 +1,17 @@
 #include "plan9.h"
 #include <tos.h>
 
+enum {
+	Nsec = 1000000000ULL,
+};
+
 /*
  * nsec() is wallclock and can be adjusted by timesync
  * so need to use cycles() instead, but fall back to
  * nsec() in case we can't
  */
 uvlong
-nanosec(void)
+npe_nanosec(void)
 {
 	static uvlong fasthz, xstart;
 	uvlong x, div;
@@ -31,17 +35,17 @@ nanosec(void)
 	x -= xstart;
 
 	/* this is ugly */
-	for(div = NSEC; x < 0x1999999999999999ULL && div > 1 ; div /= 10ULL, x *= 10ULL);
+	for(div = Nsec; x < 0x1999999999999999ULL && div > 1 ; div /= 10ULL, x *= 10ULL);
 
 	return x / (fasthz / div);
 }
 
 void
-nsleep(uvlong ns)
+npe_nsleep(uvlong ns)
 {
 	uvlong start, end;
 
-	start = nanosec();
+	start = npe_nanosec();
 	end = start + ns;
 	ns = start;
 	do{
@@ -53,6 +57,6 @@ nsleep(uvlong ns)
 			sleep(1);
 		else
 			break;
-		ns = nanosec();
+		ns = npe_nanosec();
 	}while(ns < end);
 }

@@ -935,7 +935,7 @@ SDL_StopTextInput(void)
 void
 SDL_Delay(Uint32 ms)
 {
-	nsleep((uvlong)ms*1000000ULL);
+	npe_nsleep((uvlong)ms*1000000ULL);
 }
 
 static void *
@@ -1242,7 +1242,7 @@ SDL_GetCurrentVideoDriver(void)
 Uint32
 SDL_GetTicks(void)
 {
-	return nanosec()/1000000ULL;
+	return npe_nanosec()/1000000ULL;
 }
 
 SDL_bool

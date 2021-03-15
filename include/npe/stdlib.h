@@ -3,6 +3,13 @@
 
 #include "plan9.h"
 
-#define exit(x) exits(x == 0 ? nil : "error")
+#define getenv npe_getenv
+
+#ifndef exit
+void threadexitsall(char *);
+#define exit(x) threadexitsall(x == 0 ? nil : "error")
+#endif
+
+char *npe_getenv(char *s);
 
 #endif

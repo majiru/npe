@@ -3,7 +3,7 @@
 #undef getenv
 
 char *
-getenv9(char *s)
+npe_getenv(char *s)
 {
 	static char *e;
 

@@ -3,7 +3,7 @@
 #undef stat
 
 int
-stat9(char *filename, struct stat9 *buf)
+npe_stat(char *filename, struct stat9 *buf)
 {
 	Dir *d;
 

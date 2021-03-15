@@ -7,14 +7,14 @@
 
 #pragma lib "libnpe.a"
 
-#define PATH_MAX 256
-
+#ifndef __attribute__
 #define __attribute__(a)
-#define main __main
-#define NSEC 1000000000ULL
+#endif
 
-int rm_r(char *dir);
-uvlong nanosec(void);
-void nsleep(uvlong ns);
+/* to override "main" with our own threadmain */
+#define main npe_main_renamed
+
+uvlong npe_nanosec(void);
+void npe_nsleep(uvlong ns);
 
 #endif

@@ -28,20 +28,18 @@ enum {
 	S_IXOTH = 00001,
 };
 
+typedef unsigned useconds_t;
+
 #define getcwd getwd
-#define getenv getenv9
-#define stat stat9
+#define stat npe_stat
 
 struct stat9 {
 	uvlong st_size;
 	int st_mode;
 };
 
-char *getenv9(char *s);
-int stat9(char *filename, struct stat9 *buf);
-int mkdir(char *path, int perm);
+int npe_stat(char *filename, struct stat9 *buf);
 int access(char *name, int mode);
-int rename(char *old, char *new);
-void usleep(unsigned us);
+void usleep(useconds_t us);
 
 #endif
