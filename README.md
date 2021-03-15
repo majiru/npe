@@ -12,3 +12,11 @@ non-native GUI software with very minimal changes, if any.
 
 Unlike APE, NPE is fully native and is not trying to hide any of the
 native Plan 9 APIs.
+
+## Using NPE
+
+Clone, run `mk install`.
+
+Create a `mkfile` for the software to be built, and set `CFLAGS`:
+
+	CFLAGS=$CFLAGS -p -I/sys/include/npe -D__plan9__ -D__${objtype}__
