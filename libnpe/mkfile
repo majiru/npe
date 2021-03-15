@@ -24,6 +24,7 @@ OFILES=\
 	readdir.$O\
 	rename.$O\
 	round.$O\
+	sigaction.$O\
 	stat.$O\
 	trunc.$O\
 	usleep.$O\
