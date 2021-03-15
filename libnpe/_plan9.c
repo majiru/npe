@@ -1,22 +1,5 @@
 #include "plan9.h"
-#include <thread.h>
 #include <tos.h>
-#include <pool.h>
-
-int mainstacksize = 32*1024;
-
-int
-rm_r(char *dir)
-{
-	int pid;
-
-	if((pid = rfork(RFPROC|RFFDG|RFNOTEG|RFCENVG|RFNOWAIT)) == 0){
-		execl("/bin/rm", "rm", "-r", dir, nil);
-		sysfatal("execl: %r");
-	}
-
-	return pid < 0 ? -1 : 0;
-}
 
 /*
  * nsec() is wallclock and can be adjusted by timesync
@@ -72,15 +55,4 @@ nsleep(uvlong ns)
 			break;
 		ns = nanosec();
 	}while(ns < end);
-}
-
-void
-threadmain(int argc, char **argv)
-{
-	int __main(int argc, char *argv[]);
-
-	setfcr(getfcr() & ~(FPINVAL|FPOVFL));
-	//mainmem->flags |= POOL_PARANOIA | POOL_ANTAGONISM;
-
-	threadexitsall(__main(argc, argv) == 0 ? nil : "error");
 }

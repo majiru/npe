@@ -1,0 +1,37 @@
+</$objtype/mkfile
+
+LIB=/$objtype/lib/libnpe.a
+CFLAGS=$CFLAGS -p -I../include/npe -D__plan9__ -D__${objtype}__
+
+HFILES=\
+	_iconv.h\
+	_dirent.h\
+
+OFILES=\
+	_main.$O\
+	_plan9.$O\
+	closedir.$O\
+	exp2.$O\
+	getenv.$O\
+	iconv.$O\
+	iconv_close.$O\
+	iconv_open.$O\
+	log2.$O\
+	lrint.$O\
+	lrintf.$O\
+	mkdir.$O\
+	opendir.$O\
+	readdir.$O\
+	rename.$O\
+	round.$O\
+	stat.$O\
+	trunc.$O\
+	usleep.$O\
+
+UPDATE=\
+	mkfile\
+	$HFILES\
+	${OFILES:%.$O=%.c}\
+	${LIB:/$objtype/%=/386/%}\
+
+</sys/src/cmd/mksyslib

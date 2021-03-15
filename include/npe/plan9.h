@@ -5,6 +5,8 @@
 #include <libc.h>
 #include </sys/include/stdio.h>
 
+#pragma lib "libnpe.a"
+
 #define PATH_MAX 256
 
 #define __attribute__(a)

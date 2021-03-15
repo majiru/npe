@@ -4,6 +4,8 @@
 #include "plan9.h"
 #include <keyboard.h>
 
+#pragma lib "libnpe_sdl2.a"
+
 typedef int SDL_AudioDeviceID;
 typedef struct SDL_AudioSpec SDL_AudioSpec;
 typedef struct SDL_Window SDL_Window;

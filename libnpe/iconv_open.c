@@ -1,18 +1,5 @@
 #include <iconv.h>
-
-enum {
-	Itranslit = 1<<0, /* no transliteration is performed :( */
-	Iignore = 1<<1, /* this option is ignored (pun TOTALLY intended) if Itranslit is set */
-
-	Tcs = 0,
-	Us,
-};
-
-struct iconv_s {
-	char to[16];
-	char from[16];
-	int fd;
-};
+#include "_iconv.h"
 
 static int
 cp2tcs(char *cp, char *tcs, int sz)
@@ -91,35 +78,4 @@ err:
 	if(ic != nil)
 		free(ic);
 	return (iconv_t)-1;
-}
-
-void
-iconv_close(iconv_t ic)
-{
-	close(ic->fd);
-	free(ic);
-}
-
-size_t
-iconv(iconv_t ic, char **inbuf, size_t *inbytesleft, char **outbuf, size_t *outbytesleft)
-{
-	int n;
-
-	if(inbuf == nil || *inbuf == nil){ /* flush */
-		write(ic->fd, "", 0);
-	}else{
-		if((n = write(ic->fd, *inbuf, *inbytesleft)) < 0)
-			return -1;
-		*inbuf += n;
-		*inbytesleft -= n;
-		return 0;
-	}
-	if(outbuf == nil || *outbuf == nil) /* nothing to do */
-		return 0;
-	if((n = read(ic->fd, *outbuf, *outbytesleft)) < 0)
-		return -1;
-	*outbuf += n;
-	*outbytesleft -= n;
-
-	return n;
 }
