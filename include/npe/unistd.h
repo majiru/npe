@@ -33,12 +33,12 @@ typedef unsigned useconds_t;
 #define getcwd getwd
 #define stat npe_stat
 
-struct stat9 {
+struct stat {
 	uvlong st_size;
 	int st_mode;
 };
 
-int npe_stat(char *filename, struct stat9 *buf);
+int npe_stat(char *filename, struct stat *buf);
 int access(char *name, int mode);
 void usleep(useconds_t us);
 
