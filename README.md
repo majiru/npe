@@ -20,3 +20,5 @@ Clone, run `mk install`.
 Create a `mkfile` for the software to be built, and set `CFLAGS`:
 
 	CFLAGS=$CFLAGS -p -I/sys/include/npe -D__plan9__ -D__${objtype}__
+
+[General porting guide](http://docs.9front.org/porting).
