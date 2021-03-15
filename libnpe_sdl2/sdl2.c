@@ -992,7 +992,7 @@ SDL_RenderCopy(SDL_Renderer *, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 		backcopy = malloc(logiw*logih*4);
 	}
 
-	if(dre == nil)
+	if(dre == nil && (Dx(sr) != logiw || Dy(sr) != logih))
 		resize((u32int*)byteaddr(t, ZP), Dx(sr), Dy(sr), (u32int*)byteaddr(back, ZP), logiw, logih);
 	else
 		memimagedraw(back, dr, t, sr.min, nil, ZP, S);
