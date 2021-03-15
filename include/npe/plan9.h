@@ -11,6 +11,9 @@
 #define __attribute__(a)
 #endif
 
+/* this HAS to be in this header since some many programs do not #include <stdlib.h> */
+#define getenv npe_getenv
+
 /* to override "main" with our own threadmain */
 #define main npe_main_renamed
 
