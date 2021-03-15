@@ -801,11 +801,17 @@ SDL_PollEvent(SDL_Event *e)
 		}
 		if(mouse.buttons == oldmouse.buttons)
 			break;
-		/* FIXME there is a lot of hope for both buttons to never change at the same time */
+		/* FIXME there is a lot of hope for multiple buttons to never change its state at the same time */
 		if((down = (mouse.buttons & 1)) != (oldmouse.buttons & 1)){ /* left */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 			e->button.button = SDL_BUTTON_LEFT;
 			oldmouse.buttons = (oldmouse.buttons & ~1) | (mouse.buttons & 1);
+			return 1;
+		}
+		if((down = (mouse.buttons & 2)) != (oldmouse.buttons & 2)){ /* middle */
+			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+			e->button.button = SDL_BUTTON_MIDDLE;
+			oldmouse.buttons = (oldmouse.buttons & ~2) | (mouse.buttons & 2);
 			return 1;
 		}
 		if((down = (mouse.buttons & 4)) != (oldmouse.buttons & 4)){ /* right */
@@ -864,9 +870,10 @@ SDL_GetGlobalMouseState(int *x, int *y)
 	b = 0;
 	if(mouse.buttons & 1)
 		b |= SDL_BUTTON_LMASK;
+	if(mouse.buttons & 2)
+		b |= SDL_BUTTON_MMASK;
 	if(mouse.buttons & 4)
 		b |= SDL_BUTTON_RMASK;
-	/* FIXME no middle button use AT ALL? */
 
 	return b;
 }
