@@ -5,9 +5,7 @@
 #include <memdraw.h>
 #include <mouse.h>
 #include <cursor.h>
-#include <thread.h>
 #include <SDL2/SDL.h>
-#include <pool.h>
 
 typedef struct Audiodev Audiodev;
 
