@@ -4,6 +4,8 @@
 
 int npe_main_renamed(int argc, char *argv[]);
 
+int mainstacksize = 256*1024;
+
 void
 threadmain(int argc, char *argv[])
 {
