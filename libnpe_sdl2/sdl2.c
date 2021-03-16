@@ -772,12 +772,12 @@ SDL_PollEvent(SDL_Event *e)
 	switch(alt(salt)){
 	case Ckey:
 		recv(salt[Ckeytype].c, &t);
-		if(textinput && rune >= 0x20 && rune <= 0x7f){
+		if(textinput && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
 			if(t != Rrepeat)
 				break;
 			e->type = SDL_TEXTINPUT;
 			e->text.text[runetochar(e->text.text, &rune)] = 0;
-		}else if(textinput && t != Rrepeat){
+		}else if(textinput && t == Rdown){
 			break;
 		}else{
 			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
