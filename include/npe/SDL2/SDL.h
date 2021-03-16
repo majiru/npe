@@ -159,6 +159,8 @@ enum {
 	SDL_TEXTUREACCESS_STATIC = 0,
 	SDL_RENDERER_ACCELERATED = 0,
 	SDL_RENDERER_PRESENTVSYNC = 0,
+
+	SDL_TEXTINPUTEVENT_TEXT_SIZE = UTFmax,
 };
 
 enum {
@@ -411,7 +413,7 @@ struct SDL_Event {
 			int x, y;
 		}motion;
 		struct {
-			char text[UTFmax+1];
+			char text[SDL_TEXTINPUTEVENT_TEXT_SIZE+1];
 		}text;
 		struct {
 			int x, y;
