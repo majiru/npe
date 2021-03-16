@@ -2,7 +2,6 @@
 #define _iconv_h_
 
 #include "plan9.h"
-#include <stdint.h>
 
 typedef struct iconv_s *iconv_t;
 #pragma incomplete struct iconv_s

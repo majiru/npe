@@ -9,6 +9,7 @@
 /* programs quite often do not include these directly */
 #include </sys/include/stdio.h>
 #include </sys/include/ctype.h>
+#include <stddef.h>
 
 /* some programs do not #include <strings.h> */
 #define strcasecmp cistrcmp
@@ -26,10 +27,10 @@ char *npe_getenv(char *s);
 
 /* to override "main" with our own threadmain */
 #ifndef __plan9_keep_main__
+#include <thread.h>
 #define main npe_main_renamed
 #pragma lib "libthread.a"
 #ifndef exit
-void threadexitsall(char *);
 #define exit(x) threadexitsall(x == 0 ? nil : "error")
 #endif
 #endif

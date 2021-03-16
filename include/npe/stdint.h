@@ -12,8 +12,6 @@ typedef s32int int32_t;
 typedef u32int uint32_t;
 typedef s64int int64_t;
 typedef u64int uint64_t;
-typedef long ssize_t;
-typedef ulong size_t;
 typedef intptr ptrdiff_t;
 typedef intptr intptr_t;
 typedef uintptr uintptr_t;
