@@ -11,5 +11,7 @@ threadmain(int argc, char *argv[])
 {
 	setfcr(getfcr() & ~(FPINVAL|FPOVFL));
 
+	argv0 = *argv; /* for sdl to set at least some kind of label */
+
 	threadexitsall(npe_main_renamed(argc, argv) == 0 ? nil : "error");
 }

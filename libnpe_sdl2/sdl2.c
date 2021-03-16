@@ -221,7 +221,7 @@ SDL_Init(int mask)
 
 	if(memimageinit() < 0)
 		goto err;
-	if(initdraw(nil, nil, "ft2-clone") < 0)
+	if(initdraw(nil, nil, argv0) < 0)
 		goto err;
 	if((mctl = initmouse(nil, screen)) == nil)
 		goto err;
