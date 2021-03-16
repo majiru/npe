@@ -777,6 +777,9 @@ SDL_PollEvent(SDL_Event *e)
 				break;
 			e->type = SDL_TEXTINPUT;
 			e->text.text[runetochar(e->text.text, &rune)] = 0;
+		}else if((kmod & KMOD_LALT) != 0 && rune == (KF|4)){
+			e->type = SDL_QUIT;
+			return 1;
 		}else if(textinput && t == Rdown){
 			break;
 		}else{

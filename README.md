@@ -25,4 +25,6 @@ By default npe will override the `main` function with its own
 `threadmain`.  If that behaviour isn't desired, add
 `-D__plan9_keep_main__` to `CFLAGS`.
 
+With SDL applications Alt+F4 is used to send `SDL_QUIT` event.
+
 [General porting guide](http://docs.9front.org/porting).
