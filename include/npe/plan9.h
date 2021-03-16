@@ -28,6 +28,15 @@ char *npe_getenv(char *s);
 #ifndef __plan9_keep_main__
 #define main npe_main_renamed
 #pragma lib "libthread.a"
+#ifndef exit
+void threadexitsall(char *);
+#define exit(x) threadexitsall(x == 0 ? nil : "error")
+#endif
+#endif
+
+#ifndef exit
+void exits(char *);
+#define exit(x) exits(x == 0 ? nil : "error")
 #endif
 
 uvlong npe_nanosec(void);
