@@ -19,11 +19,16 @@
 #endif
 
 /* some programs do not #include <stdlib.h> */
+#ifndef getenv
 #define getenv npe_getenv
 char *npe_getenv(char *s);
+#endif
 
 /* to override "main" with our own threadmain */
+#ifndef __plan9_keep_main__
 #define main npe_main_renamed
+#pragma lib "libthread.a"
+#endif
 
 uvlong npe_nanosec(void);
 void npe_nsleep(uvlong ns);

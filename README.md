@@ -21,4 +21,8 @@ Create a `mkfile` for the software to be built, and set `CFLAGS`:
 
 	CFLAGS=$CFLAGS -p -I/sys/include/npe -D__plan9__ -D__${objtype}__
 
+By default npe will override the `main` function with its own
+`threadmain`.  If that behaviour isn't desired, add
+`-D__plan9_keep_main__` to `CFLAGS`.
+
 [General porting guide](http://docs.9front.org/porting).
