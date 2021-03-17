@@ -28,6 +28,7 @@ typedef struct SDL_PixelFormat SDL_PixelFormat;
 typedef struct SDL_Point SDL_Point;
 typedef int SDL_RendererFlip;
 typedef struct SDL_DisplayMode SDL_DisplayMode;
+typedef int SDL_SystemCursor;
 
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_PixelFormat
@@ -164,6 +165,17 @@ enum {
 	SDL_RENDERER_PRESENTVSYNC = 0,
 
 	SDL_TEXTINPUTEVENT_TEXT_SIZE = UTFmax,
+
+	/* FIXME steal from rio and add missing? */
+	SDL_SYSTEM_CURSOR_ARROW = 0,
+	SDL_SYSTEM_CURSOR_IBEAM,
+	SDL_SYSTEM_CURSOR_WAIT,
+	SDL_SYSTEM_CURSOR_CROSSHAIR,
+	SDL_SYSTEM_CURSOR_WAITARROW,
+	SDL_SYSTEM_CURSOR_SIZENWSE,
+	SDL_SYSTEM_CURSOR_SIZENESW,
+	SDL_SYSTEM_CURSOR_SIZEWE,
+	SDL_SYSTEM_CURSOR_SIZENS,
 };
 
 enum {

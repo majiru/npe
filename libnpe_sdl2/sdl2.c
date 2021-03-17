@@ -694,6 +694,15 @@ SDL_GetDefaultCursor(void)
 	return nil;
 }
 
+SDL_Cursor *
+SDL_CreateSystemCursor(SDL_SystemCursor id)
+{
+	/* FIXME */
+	USED(id);
+
+	return nil;
+}
+
 void
 SDL_SetCursor(SDL_Cursor *c)
 {
