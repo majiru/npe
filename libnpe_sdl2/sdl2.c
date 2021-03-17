@@ -539,6 +539,15 @@ SDL_UpdateTexture(SDL_Texture *t, SDL_Rect *re, void *pixels, int pitch)
 }
 
 int
+SDL_SetTextureAlphaMod(SDL_Texture *t, Uint8 alpha)
+{
+	/* FIXME */
+	USED(t, alpha);
+
+	return -1;
+}
+
+int
 SDL_RenderClear(SDL_Renderer *)
 {
 	if(back != nil)

@@ -119,6 +119,7 @@ Uint32 SDL_GetTicks(void);
 int SDL_GetRendererOutputSize(SDL_Renderer *renderer, int *w, int *h);
 int SDL_SaveBMP(SDL_Surface *s, const char *file);
 void SDL_ClearError(void);
+int SDL_SetTextureAlphaMod(SDL_Texture *texture, Uint8 alpha);
 
 enum {
 	AUDIO_S16,
