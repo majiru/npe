@@ -120,6 +120,7 @@ int SDL_GetRendererOutputSize(SDL_Renderer *renderer, int *w, int *h);
 int SDL_SaveBMP(SDL_Surface *s, const char *file);
 void SDL_ClearError(void);
 int SDL_SetTextureAlphaMod(SDL_Texture *texture, Uint8 alpha);
+int SDL_OpenURL(char *url);
 
 enum {
 	AUDIO_S16,

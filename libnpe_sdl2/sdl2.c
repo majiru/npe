@@ -5,6 +5,7 @@
 #include <memdraw.h>
 #include <mouse.h>
 #include <cursor.h>
+#include <plumb.h>
 #include <SDL2/SDL.h>
 
 typedef struct Audiodev Audiodev;
@@ -1253,6 +1254,28 @@ Uint32
 SDL_GetTicks(void)
 {
 	return npe_nanosec()/1000000ULL;
+}
+
+int
+SDL_OpenURL(char *url)
+{
+	char tmp[PATH_MAX];
+	Plumbmsg m;
+	int f, r;
+
+	if((f = plumbopen("send", OWRITE|OCEXEC)) < 0)
+		return -1;
+
+	memset(&m, 0, sizeof(m));
+	m.src = argv0;
+	m.wdir = getwd(tmp, sizeof(tmp));
+	m.type = "text";
+	m.data = url;
+	m.ndata = -1;
+	r = plumbsend(f, &m);
+	close(f);
+
+	return r;
 }
 
 SDL_bool
