@@ -56,6 +56,7 @@ struct SDL_Thread {
 	SDL_ThreadFunction f;
 	char *name;
 	void *userdata;
+	Channel *wait;
 };
 
 static SDL_PixelFormat argb8888 = {
@@ -420,14 +421,19 @@ SDL_GetError(void)
 static void
 sdlthread(void *p)
 {
-	SDL_Thread t;
+	SDL_Thread *t;
+	int res;
 
-	t = *(SDL_Thread*)p;
-	if(t.name != nil)
-		threadsetname(t.name);
-	free(p);
+	t = p;
+	if(t->name != nil)
+		threadsetname(t->name);
 
-	threadexits(t.f(t.userdata) == 0 ? nil : "error");
+	res = t->f(t->userdata);
+	send(t->wait, &res);
+	chanfree(t->wait);
+	free(t);
+
+	threadexits(res == 0 ? nil : "error");
 }
 
 SDL_Thread *
@@ -441,8 +447,10 @@ SDL_CreateThread(SDL_ThreadFunction f, char *name, void *userdata)
 	t->f = f;
 	t->name = name;
 	t->userdata = userdata;
+	t->wait = chancreate(sizeof(int), 0);
 
 	if(proccreate(sdlthread, t, mainstacksize) < 0){
+		chanfree(t->wait);
 		free(t);
 		t = nil;
 	}
@@ -451,8 +459,20 @@ SDL_CreateThread(SDL_ThreadFunction f, char *name, void *userdata)
 }
 
 void
-SDL_DetachThread(SDL_Thread *)
+SDL_DetachThread(SDL_Thread *t)
 {
+	chanclose(t->wait);
+}
+
+
+void
+SDL_WaitThread(SDL_Thread *t, int *status)
+{
+	int r;
+
+	recv(t->wait, &r);
+	if(status != nil)
+		*status = r;
 }
 
 static void *
@@ -776,7 +796,7 @@ rune2scancode(Rune r)
 	if(r >= '1' && r <= '9')
 		return r - '1' + SDL_SCANCODE_1;
 	if(r == '0')  return SDL_SCANCODE_0;
-	if(r == '\n') return SDL_SCANCODE_ENTER;
+	if(r == '\n') return SDL_SCANCODE_RETURN;
 	if(r == Kesc) return SDL_SCANCODE_ESCAPE;
 	if(r == Kbs)  return SDL_SCANCODE_BACKSPACE;
 	if(r == '\t') return SDL_SCANCODE_TAB;
@@ -794,8 +814,22 @@ rune2scancode(Rune r)
 	if(r == Kleft) return SDL_SCANCODE_LEFT;
 	if(r == Kdown) return SDL_SCANCODE_DOWN;
 	if(r == Kup) return SDL_SCANCODE_UP;
+	if(r == Kins) return SDL_SCANCODE_INSERT;
+	if(r == Khome) return SDL_SCANCODE_HOME;
+	if(r == Kpgup) return SDL_SCANCODE_PAGEUP;
+	if(r == Kdel) return SDL_SCANCODE_DELETE;
+	if(r == Kend) return SDL_SCANCODE_END;
+	if(r == Kpgdown) return SDL_SCANCODE_PAGEDOWN;
+	if(r == Kctl) return SDL_SCANCODE_LCTRL;
+	if(r == Kshift) return SDL_SCANCODE_LSHIFT;
+	if(r == Kalt) return SDL_SCANCODE_LALT;
+	if(r == Kmod4) return SDL_SCANCODE_LGUI;
+
+	if(r >= (KF|1) && r <= (KF|12)) return SDL_SCANCODE_F1 + r - (KF|1);
 
 /* FIXME
+	SDL_SCANCODE_PRINTSCREEN = 0x46,
+	SDL_SCANCODE_SCROLLLOCK,
 	SDL_SCANCODE_NUMLOCKCLEAR,
 	SDL_SCANCODE_KP_DIVIDE,
 	SDL_SCANCODE_KP_MULTIPLY,
@@ -1379,6 +1413,12 @@ SDL_RestoreWindow(SDL_Window *)
 
 void
 SDL_RaiseWindow(SDL_Window *)
+{
+	/* nothing to do here */
+}
+
+void
+SDL_ShowWindow(SDL_Window *)
 {
 	/* nothing to do here */
 }
