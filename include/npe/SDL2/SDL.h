@@ -124,6 +124,7 @@ void SDL_ClearError(void);
 int SDL_SetTextureAlphaMod(SDL_Texture *texture, Uint8 alpha);
 int SDL_SetTextureColorMod(SDL_Texture *texture, Uint8 r, Uint8 g, Uint8 b);
 int SDL_OpenURL(char *url);
+SDL_Cursor *SDL_CreateSystemCursor(SDL_SystemCursor id);
 
 enum {
 	AUDIO_S16,
