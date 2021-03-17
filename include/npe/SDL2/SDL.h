@@ -125,6 +125,10 @@ int SDL_SetTextureAlphaMod(SDL_Texture *texture, Uint8 alpha);
 int SDL_SetTextureColorMod(SDL_Texture *texture, Uint8 r, Uint8 g, Uint8 b);
 int SDL_OpenURL(char *url);
 SDL_Cursor *SDL_CreateSystemCursor(SDL_SystemCursor id);
+SDL_Texture *SDL_CreateTextureFromSurface(SDL_Renderer *r, SDL_Surface *s);
+char *SDL_GetBasePath(void);
+int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
+int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 
 enum {
 	AUDIO_S16,
@@ -145,6 +149,7 @@ enum {
 	SDL_WINDOW_INPUT_FOCUS = 1<<2,
 	SDL_WINDOW_ALLOW_HIGHDPI = 1<<3,
 	SDL_WINDOW_SHOWN = 1<<4,
+	SDL_WINDOW_RESIZABLE = 1<<5,
 
 	SDL_WINDOWPOS_CENTERED = -1,
 	SDL_WINDOWPOS_UNDEFINED = -2,
@@ -154,6 +159,7 @@ enum {
 	SDL_INIT_JOYSTICK = 1<<2,
 
 	SDL_BLENDMODE_NONE = 0,
+	SDL_BLENDMODE_BLEND,
 
 	SDL_FLIP_NONE = 0,
 	SDL_FLIP_HORIZONTAL,
@@ -372,6 +378,7 @@ enum {
 	SDL_WINDOWEVENT_MINIMIZED,
 	SDL_WINDOWEVENT_FOCUS_LOST,
 	SDL_WINDOWEVENT_EXPOSED,
+	SDL_WINDOWEVENT_SIZE_CHANGED,
 
 	SDL_BUTTON_LEFT = 0,
 	SDL_BUTTON_MIDDLE = 1,
@@ -381,6 +388,8 @@ enum {
 	SDL_BUTTON_MMASK = 1<<SDL_BUTTON_MIDDLE,
 	SDL_BUTTON_RMASK = 1<<SDL_BUTTON_RIGHT,
 };
+
+#define SDL_HINT_RENDER_SCALE_QUALITY "SDL_HINT_RENDER_SCALE_QUALITY"
 
 struct SDL_AudioSpec {
 	void (*callback)(void *, Uint8 *, int);

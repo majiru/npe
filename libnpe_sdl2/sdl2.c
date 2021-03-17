@@ -96,6 +96,8 @@ static SDL_Cursor *oldcursor, *cursor;
 static int mouseredraw = 0;
 static int showcursor = SDL_ENABLE;
 static int textinput;
+static char basepath[PATH_MAX];
+static u32int renddrawcol = DBlack;
 
 static Cursor nocursor = {
 	{0, 0},
@@ -219,6 +221,9 @@ SDL_Init(int mask)
 {
 	/* FIXME actually use the mask? */
 	USED(mask);
+
+	if(getwd(basepath, sizeof(basepath)) == nil)
+		strcpy(basepath, "/");
 
 	if(memimageinit() < 0)
 		goto err;
@@ -523,6 +528,23 @@ err:
 	return nil;
 }
 
+SDL_Texture *
+SDL_CreateTextureFromSurface(SDL_Renderer *r, SDL_Surface *s)
+{
+	SDL_Texture *t;
+	SDL_Rect re;
+
+	if((t = SDL_CreateTexture(r, s->format->format, 0, s->w, s->h)) != nil){
+		re.x = 0;
+		re.y = 0;
+		re.w = s->w;
+		re.h = s->h;
+		SDL_UpdateTexture(t, &re, s->pixels, s->pitch);
+	}
+
+	return t;
+}
+
 int
 SDL_UpdateTexture(SDL_Texture *t, SDL_Rect *re, void *pixels, int pitch)
 {
@@ -561,7 +583,15 @@ int
 SDL_RenderClear(SDL_Renderer *)
 {
 	if(back != nil)
-		memfillcolor(back, DBlack);
+		memfillcolor(back, renddrawcol);
+
+	return 0;
+}
+
+int
+SDL_SetRenderDrawColor(SDL_Renderer *, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
+{
+	renddrawcol = r<<24 | g<<16 | b<<8 | a;
 
 	return 0;
 }
@@ -1189,6 +1219,12 @@ SDL_GetDesktopDisplayMode(int displayIndex, SDL_DisplayMode *mode)
 	return 0;
 }
 
+int
+SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode)
+{
+	return SDL_GetDesktopDisplayMode(displayIndex, mode);
+}
+
 void
 SDL_SetWindowTitle(SDL_Window *, char *title)
 {
@@ -1294,6 +1330,12 @@ SDL_OpenURL(char *url)
 	close(f);
 
 	return r;
+}
+
+char *
+SDL_GetBasePath(void)
+{
+	return strdup(basepath);
 }
 
 SDL_bool
