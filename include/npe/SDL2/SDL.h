@@ -1,7 +1,7 @@
 #ifndef _SDL_h_
 #define _SDL_h_
 
-#include "plan9.h"
+#include <npe.h>
 #include <keyboard.h>
 
 #pragma lib "libnpe_sdl2.a"

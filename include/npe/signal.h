@@ -1,7 +1,7 @@
-#ifndef _signal_h_
-#define _signal_h_
+#ifndef _npe_signal_h_
+#define _npe_signal_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 enum {
 	SA_RESETHAND = 1<<0, /* not used */

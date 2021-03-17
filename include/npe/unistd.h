@@ -1,7 +1,7 @@
-#ifndef _unistd_h_
-#define _unistd_h_
+#ifndef _npe_unistd_h_
+#define _npe_unistd_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 enum {
 	S_IFMT = 0xff,

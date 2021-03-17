@@ -1,7 +1,7 @@
-#ifndef _stdint_h_
-#define _stdint_h_
+#ifndef _npe_stdint_h_
+#define _npe_stdint_h_
 
-#include "plan9.h"
+#include <npe.h>
 #include <limits.h>
 
 typedef s8int int8_t;

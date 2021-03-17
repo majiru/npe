@@ -1,6 +1,7 @@
-#include "plan9.h"
-#include "_plan9.h"
+#include <npe.h>
 #include <tos.h>
+#include <sys/stat.h>
+#include "_npe.h"
 
 /*
  * nsec() is wallclock and can be adjusted by timesync
@@ -56,4 +57,23 @@ npe_nsleep(uvlong ns)
 			break;
 		ns = npe_nanosec();
 	}while(ns < end);
+}
+
+int
+npe_mkdirp(char *s, int perm)
+{
+	char *p;
+	int n;
+
+	for(p = strchr(s+1, '/'); p; p = strchr(p+1, '/')){
+		*p = 0;
+		n = access(s, AEXIST) == 0 || mkdir(s, perm) == 0 ? 0 : -1;
+		*p = '/';
+		if(n != 0)
+			return n;
+	}
+	if(access(s, AEXIST) != 0)
+		return mkdir(s, perm);
+
+	return 0;
 }

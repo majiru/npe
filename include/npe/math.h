@@ -1,7 +1,7 @@
-#ifndef _math_h_
-#define _math_h_
+#ifndef _npe_math_h_
+#define _npe_math_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 #define isnan isNaN
 

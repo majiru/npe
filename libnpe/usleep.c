@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include "_npe.h"
 
 void
 usleep(useconds_t us)

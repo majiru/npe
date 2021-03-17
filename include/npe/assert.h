@@ -1,1 +1,1 @@
-#include "plan9.h"
+#include <npe.h>

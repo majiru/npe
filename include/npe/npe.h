@@ -1,5 +1,5 @@
-#ifndef __plan9_h__
-#define __plan9_h__
+#ifndef __npe_h__
+#define __npe_h__
 
 #pragma lib "libnpe.a"
 
@@ -39,8 +39,5 @@ char *npe_getenv(char *s);
 void exits(char *);
 #define exit(x) exits(x == 0 ? nil : "error")
 #endif
-
-uvlong npe_nanosec(void);
-void npe_nsleep(uvlong ns);
 
 #endif

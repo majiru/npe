@@ -1,4 +1,4 @@
-#include "plan9.h"
+#include <npe.h>
 #include <stdint.h>
 #include <tos.h>
 #include <draw.h>
@@ -8,6 +8,7 @@
 #include <plumb.h>
 #include <SDL2/SDL.h>
 #include <sys/stat.h>
+#include "_npe.h"
 
 typedef struct Audiodev Audiodev;
 
@@ -1339,25 +1340,6 @@ SDL_GetBasePath(void)
 	return strdup(basepath);
 }
 
-static int
-mkdirp(char *s, int perm)
-{
-	char *p;
-	int n;
-
-	for(p = strchr(s+1, '/'); p; p = strchr(p+1, '/')){
-		*p = 0;
-		n = access(s, AEXIST) == 0 || mkdir(s, perm) == 0 ? 0 : -1;
-		*p = '/';
-		if(n != 0)
-			return n;
-	}
-	if(access(s, AEXIST) != 0)
-		return mkdir(s, perm);
-
-	return 0;
-}
-
 char *
 SDL_GetPrefPath(char *org, char *app)
 {
@@ -1366,7 +1348,7 @@ SDL_GetPrefPath(char *org, char *app)
 	p = nil;
 	if((home = getenv("home")) != nil){
 		if((p = smprint("%s/lib/%s/%s", home, org, app)) != nil)
-			mkdirp(cleanname(p), 0755);
+			npe_mkdirp(cleanname(p), 0755);
 		free(home);
 	}
 

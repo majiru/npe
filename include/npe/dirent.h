@@ -1,7 +1,7 @@
-#ifndef _dirent_h_
-#define _dirent_h_
+#ifndef _npe_dirent_h_
+#define _npe_dirent_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 enum {
 	DT_LNK = -1,

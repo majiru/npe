@@ -1,7 +1,7 @@
-#ifndef _stdio_h_
-#define _stdio_h_
+#ifndef _npe_stdio_h_
+#define _npe_stdio_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 int rename(char *old, char *new);
 

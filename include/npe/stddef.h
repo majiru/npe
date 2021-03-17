@@ -1,7 +1,7 @@
-#ifndef _stddef_h_
-#define _stddef_h_
+#ifndef _npe_stddef_h_
+#define _npe_stddef_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 typedef long ssize_t;
 typedef ulong size_t;

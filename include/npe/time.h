@@ -1,7 +1,7 @@
-#ifndef _time_h_
-#define _time_h_
+#ifndef _npe_time_h_
+#define _npe_time_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 typedef long time_t;
 

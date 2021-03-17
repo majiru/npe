@@ -1,7 +1,7 @@
-#ifndef _iconv_h_
-#define _iconv_h_
+#ifndef _npe_iconv_h_
+#define _npe_iconv_h_
 
-#include "plan9.h"
+#include <npe.h>
 
 typedef struct iconv_s *iconv_t;
 #pragma incomplete struct iconv_s
