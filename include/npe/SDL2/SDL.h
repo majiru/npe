@@ -127,6 +127,7 @@ int SDL_OpenURL(char *url);
 SDL_Cursor *SDL_CreateSystemCursor(SDL_SystemCursor id);
 SDL_Texture *SDL_CreateTextureFromSurface(SDL_Renderer *r, SDL_Surface *s);
 char *SDL_GetBasePath(void);
+char *SDL_GetPrefPath(char *org, char *app);
 int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 
