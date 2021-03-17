@@ -30,3 +30,9 @@ Stack size is set to 256k.
 With SDL applications Alt+Delete is used to send `SDL_QUIT` event.
 
 [General porting guide](http://docs.9front.org/porting).
+
+## Helping out
+
+Patches and bug reports are always welcome.
+
+	g FIXME
