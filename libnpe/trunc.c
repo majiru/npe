@@ -1,5 +1,7 @@
 #include <math.h>
 
+/* taken from musl */
+
 double
 trunc(double x)
 {
