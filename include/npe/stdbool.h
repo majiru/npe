@@ -1,5 +1,5 @@
-#ifndef _stdbool_h_
-#define _stdbool_h_
+#ifndef _npe_stdbool_h_
+#define _npe_stdbool_h_
 
 typedef enum { false, true } bool;
 
