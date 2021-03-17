@@ -1,15 +1,22 @@
 #include <math.h>
-
-#define ln2o1 1.4426950408889634073599
-#define huge 1.79769313486231e+308
+#include "_npe.h"
 
 double
 log2(double x)
 {
 	if(x == 0)
-		return -huge;
+		return -hugeD;
 	if(x < 0 || isNaN(x))
 		return NaN();
 
 	return log(x)*ln2o1;
+}
+
+float
+log2f(float x)
+{
+	if(x == 0)
+		return -hugeF;
+
+	return log2(x);
 }
