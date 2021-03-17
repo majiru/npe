@@ -33,6 +33,7 @@ OFILES=\
 	round.$O\
 	sigaction.$O\
 	stat.$O\
+	strftime.$O\
 	trunc.$O\
 	usleep.$O\
 
