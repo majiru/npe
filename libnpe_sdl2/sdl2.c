@@ -16,7 +16,7 @@ enum {
 	Aout = 2,
 	Arec,
 
-	/* FIXME missing plumber→dropfile and enter()→text */
+	/* FIXME missing plumber→dropfile */
 	Ckey = 0,
 	Ckeytype,
 	Cmouse,
