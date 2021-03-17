@@ -29,6 +29,7 @@ typedef struct SDL_Point SDL_Point;
 typedef int SDL_RendererFlip;
 typedef struct SDL_DisplayMode SDL_DisplayMode;
 typedef int SDL_SystemCursor;
+typedef union SDL_Color SDL_Color;
 
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_PixelFormat
@@ -446,6 +447,12 @@ struct SDL_DisplayMode
 	int w;
 	int h;
 	int refresh_rate;
+};
+
+union SDL_Color {
+	struct {
+		Uint8 r, g, b, a;
+	};
 };
 
 #endif
