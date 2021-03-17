@@ -1,9 +1,6 @@
 #include "plan9.h"
+#include "_plan9.h"
 #include <tos.h>
-
-enum {
-	Nsec = 1000000000ULL,
-};
 
 /*
  * nsec() is wallclock and can be adjusted by timesync
