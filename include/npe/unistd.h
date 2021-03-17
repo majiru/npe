@@ -36,6 +36,7 @@ typedef unsigned useconds_t;
 struct stat {
 	uvlong st_size;
 	int st_mode;
+	long st_mtime;
 };
 
 int npe_stat(char *filename, struct stat *buf);

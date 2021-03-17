@@ -12,6 +12,7 @@ npe_stat(char *filename, struct npe_stat *buf)
 
 	buf->st_size = d->length;
 	buf->st_mode = d->mode;
+	buf->st_mtime = d->mtime;
 	free(d);
 
 	return 0;
