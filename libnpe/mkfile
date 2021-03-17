@@ -6,6 +6,7 @@ CFLAGS=$CFLAGS -p -I../include/npe -D__plan9__ -D__${objtype}__
 HFILES=\
 	_iconv.h\
 	_dirent.h\
+	_plan9.h\
 
 OFILES=\
 	_main.$O\
