@@ -1341,3 +1341,8 @@ SDL_SaveBMP(SDL_Surface *s, const char *file)
 
 	return -1;
 }
+
+void
+SDL_ClearError(void)
+{
+}

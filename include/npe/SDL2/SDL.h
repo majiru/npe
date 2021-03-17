@@ -118,6 +118,7 @@ void SDL_EnableScreenSaver(void);
 Uint32 SDL_GetTicks(void);
 int SDL_GetRendererOutputSize(SDL_Renderer *renderer, int *w, int *h);
 int SDL_SaveBMP(SDL_Surface *s, const char *file);
+void SDL_ClearError(void);
 
 enum {
 	AUDIO_S16,
