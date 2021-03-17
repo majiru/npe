@@ -13,6 +13,11 @@ OFILES=\
 	_npe.$O\
 	closedir.$O\
 	exp2.$O\
+	fts_children.$O\
+	fts_close.$O\
+	fts_open.$O\
+	fts_read.$O\
+	fts_set.$O\
 	getenv.$O\
 	iconv.$O\
 	iconv_close.$O\
