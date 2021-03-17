@@ -18,12 +18,11 @@
 #define floorf floor
 #define fmodf fmod
 
-
 double exp2(double);
 #define exp2f exp2
 
 double log2(double);
-#define log2f log2
+float log2f(float);
 
 double round(double);
 #define roundf round
