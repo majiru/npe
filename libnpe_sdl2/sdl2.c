@@ -227,6 +227,9 @@ SDL_Init(int mask)
 	if(getwd(basepath, sizeof(basepath)) == nil)
 		strcpy(basepath, "/");
 
+	if(mask == 0)
+		return 0;
+
 	if(memimageinit() < 0)
 		goto err;
 	if(initdraw(nil, nil, argv0) < 0)
@@ -607,7 +610,7 @@ SDL_GetWindowDisplayIndex(SDL_Window *)
 void
 SDL_Quit(void)
 {
-	threadexitsall(nil);
+	/* FIXME deinitialize */
 }
 
 void
