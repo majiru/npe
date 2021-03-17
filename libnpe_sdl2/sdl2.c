@@ -549,6 +549,15 @@ SDL_SetTextureAlphaMod(SDL_Texture *t, Uint8 alpha)
 }
 
 int
+SDL_SetTextureColorMod(SDL_Texture *t, Uint8 r, Uint8 g, Uint8 b)
+{
+	/* FIXME */
+	USED(t, r, g, b);
+
+	return -1;
+}
+
+int
 SDL_RenderClear(SDL_Renderer *)
 {
 	if(back != nil)
