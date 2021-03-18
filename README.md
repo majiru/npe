@@ -27,8 +27,6 @@ By default npe will override the `main` function with its own
 
 Stack size is set to 256k.
 
-With SDL applications Alt+Delete is used to send `SDL_QUIT` event.
-
 [General porting guide](http://docs.9front.org/porting).
 
 ## Helping out

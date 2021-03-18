@@ -12,7 +12,7 @@
 
 enum {
 	/* FIXME missing plumber→dropfile */
-	Ckey = 0,
+	Ckey,
 	Ckeytype,
 	Cmouse,
 	Cresize,
@@ -21,6 +21,8 @@ enum {
 	Rdown = 0,
 	Rup,
 	Rrepeat,
+
+	Altf4noclose = 1<<0,
 };
 
 struct SDL_Window {
@@ -75,6 +77,7 @@ static int showcursor = SDL_ENABLE;
 static int textinput;
 static char basepath[PATH_MAX];
 static u32int renddrawcol = DBlack;
+static int hints;
 
 static Cursor nocursor = {
 	{0, 0},
@@ -733,7 +736,7 @@ SDL_PollEvent(SDL_Event *e)
 				break;
 			e->type = SDL_TEXTINPUT;
 			e->text.text[runetochar(e->text.text, &rune)] = 0;
-		}else if((kmod & KMOD_LALT) != 0 && rune == Kdel){ /* alt+del = quit */
+		}else if((hints & Altf4noclose) == 0 && (kmod & KMOD_LALT) != 0 && rune == (KF|4)){
 			e->type = SDL_QUIT;
 			return 1;
 		}else if(textinput && t == Rdown){
@@ -854,6 +857,14 @@ SDL_RenderGetScale(SDL_Renderer *, float *scaleX, float *scaleY)
 {
 	*scaleX = 1.0;
 	*scaleY = 1.0;
+}
+
+int
+SDL_RenderSetIntegerScale(SDL_Renderer *, SDL_bool enable)
+{
+	/* FIXME */
+	USED(enable);
+	return 0;
 }
 
 void
@@ -1155,8 +1166,10 @@ SDL_bool
 SDL_SetHint(char *name, char *value)
 {
 	/* FIXME anyone cares about name="SDL_RENDER_SCALE_QUALITY" value="(best|nearest)"? */
-	USED(name);
-	USED(value);
+	if(strcmp(name, SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4) == 0){
+		hints = (hints & ~Altf4noclose) | (atoi(value) ? Altf4noclose : 0);
+		return SDL_TRUE;
+	}
 
 	return SDL_FALSE;
 }

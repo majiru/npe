@@ -6,6 +6,10 @@
 
 #pragma lib "libnpe_sdl2.a"
 
+#define SDL_MAJOR_VERSION 2
+#define SDL_MINOR_VERSION 0
+#define SDL_PATCHLEVEL 14
+
 typedef int SDL_AudioDeviceID;
 typedef struct SDL_AudioSpec SDL_AudioSpec;
 typedef struct SDL_Window SDL_Window;
@@ -132,11 +136,34 @@ int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 void SDL_WaitThread(SDL_Thread *thread, int *status);
 void SDL_ShowWindow(SDL_Window *w);
+int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
 
 enum {
-	AUDIO_S16,
-	AUDIO_F32,
+	AUDIO_U8 = 1,
+	AUDIO_S8,
+	AUDIO_U16LSB,
+	AUDIO_S16LSB,
+	AUDIO_U16MSB,
+	AUDIO_S16MSB,
+	AUDIO_S32LSB,
+	AUDIO_S32MSB,
+	AUDIO_F32LSB,
+	AUDIO_F32MSB,
+	AUDIO_NUM_FORMATS,
+	/* show me that BIG endian device of yours */
+	AUDIO_U16 = AUDIO_U16LSB,
+	AUDIO_S16 = AUDIO_S16LSB,
+	AUDIO_S32 = AUDIO_S32LSB,
+	AUDIO_F32 = AUDIO_F32LSB,
+	AUDIO_U16SYS = AUDIO_U16,
+	AUDIO_S16SYS = AUDIO_S16,
+	AUDIO_S32SYS = AUDIO_S32,
+	AUDIO_F32SYS = AUDIO_F32,
 
+	SDL_AUDIO_ALLOW_FREQUENCY_CHANGE = 1<<0,
+	SDL_AUDIO_ALLOW_FORMAT_CHANGE = 1<<1,
+	SDL_AUDIO_ALLOW_CHANNELS_CHANGE = 1<<2,
+	SDL_AUDIO_ALLOW_SAMPLES_CHANGE = 1<<3,
 	SDL_AUDIO_ALLOW_ANY_CHANGE = ~0,
 
 	SDL_THREAD_PRIORITY_HIGH = 1,
@@ -428,6 +455,8 @@ enum {
 };
 
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_HINT_RENDER_SCALE_QUALITY"
+#define SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4 "SDL_WINDOWS_NO_CLOSE_ON_ALT_F4"
+#define SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH "SDL_MOUSE_FOCUS_CLICKTHROUGH"
 
 struct SDL_AudioSpec {
 	void (*callback)(void *, Uint8 *, int);
