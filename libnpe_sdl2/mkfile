@@ -6,6 +6,7 @@ CFLAGS=$CFLAGS -p -I../include/npe -I../libnpe -D__plan9__ -D__${objtype}__
 HFILES=\
 
 OFILES=\
+	audio.$O\
 	sdl2.$O\
 
 UPDATE=\
