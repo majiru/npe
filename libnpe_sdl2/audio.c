@@ -99,8 +99,10 @@ audiothread(void *p)
 			break;
 	}
 
+	lock(a);
 	(a->mode == OWRITE ? write : read)(a->fd, a->buf, 0);
 	chanclose(a->wait);
+	unlock(a);
 
 	threadexits(nil);
 }
@@ -188,12 +190,13 @@ SDL_OpenAudioDevice(char *dev, int rec, SDL_AudioSpec *want, SDL_AudioSpec *have
 	}
 
 	a->paused = 1;
+	a->pid = -1;
 	a->pidconv = -1;
 	if(have->freq != 44100 || have->format != AUDIO_S16 || have->channels != 2){
+		if((fd = open(a->name, a->mode)) < 0)
+			goto err;
 		pipe(p);
-		if((a->pidconv = rfork(RFPROC|RFFDG|RFNOTEG|RFCENVG)) == 0){
-			if((fd = open("/dev/audio", a->mode)) < 0)
-				exits("%r");
+		if((a->pidconv = rfork(RFPROC|RFNOTEG|RFFDG|RFCENVG)) == 0){
 			dup(fd, rec ? 0 : 1); close(fd);
 			dup(p[0], rec ? 1 : 0); close(p[0]);
 			close(p[1]);
@@ -203,18 +206,22 @@ SDL_OpenAudioDevice(char *dev, int rec, SDL_AudioSpec *want, SDL_AudioSpec *have
 				exits("%r");
 		}else if(a->pidconv < 0){
 			werrstr("pcmconv: %r");
+			close(fd);
 			goto err;
 		}
 		a->fd = p[1];
 		close(p[0]);
+		close(fd);
 	}else if(a->fd < 0 && (a->fd = open("/dev/audio", a->mode|OCEXEC)) < 0)
 		goto err;
 
 	return id;
 err:
 	werrstr("SDL_OpenAudioDevice: %r");
-	close(a->fd);
-	a->fd = -1;
+	if(a->fd >= 0){
+		close(a->fd);
+		a->fd = -1;
+	}
 	free(a->buf);
 	a->buf = nil;
 	chanfree(a->wait);
@@ -239,8 +246,7 @@ SDL_CloseAudioDevice(SDL_AudioDeviceID id)
 		close(a->fd);
 	unlock(a);
 
-	if(a->pid >= 0)
-		recvul(a->wait);
+	recvul(a->wait);
 	chanfree(a->wait);
 
 	free(a->buf);

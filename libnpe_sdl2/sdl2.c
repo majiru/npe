@@ -9,21 +9,7 @@
 #include <SDL2/SDL.h>
 #include <sys/stat.h>
 #include "_npe.h"
-
-enum {
-	/* FIXME missing plumber→dropfile */
-	Ckey,
-	Ckeytype,
-	Cmouse,
-	Cresize,
-	Numchan,
-
-	Rdown = 0,
-	Rup,
-	Rrepeat,
-
-	Altf4noclose = 1<<0,
-};
+#include "_sdl.h"
 
 struct SDL_Window {
 	int dummy;
@@ -60,24 +46,17 @@ static SDL_PixelFormat argb8888 = {
 
 static SDL_Window onewin;
 static SDL_Renderer oneren;
-static int kmod;
-static Mouse mouse, oldmouse;
-static Rune rune;
-static Mousectl *mctl;
-static Keyboardctl kctl;
 static Memimage *back;
 static u8int *backcopy;
 static Image *front;
 static int logiw, logih;
 static int physw, physh;
-static int forceredraw = 1;
 static SDL_Cursor *oldcursor, *cursor;
-static int mouseredraw = 0;
 static int showcursor = SDL_ENABLE;
-static int textinput;
 static char basepath[PATH_MAX];
 static u32int renddrawcol = DBlack;
-static int hints;
+
+struct npe_sdl npe_sdl = {0};
 
 static Cursor nocursor = {
 	{0, 0},
@@ -93,108 +72,6 @@ static Cursor nocursor = {
 	},
 };
 
-static Alt salt[Numchan+1] = {
-	[Ckey] = { nil, &rune, CHANRCV },
-	[Ckeytype] = { nil, nil, CHANNOP },
-	[Cmouse] = { nil, &mouse, CHANRCV },
-	[Cresize] = { nil, nil, CHANRCV },
-	[Numchan] = { nil, nil, CHANNOBLK },
-};
-
-static void
-kbdproc(void *)
-{
-	char buf[128], buf2[128], *s;
-	int kfd, n, kbin, t;
-	Rune r, o;
-
-	threadsetname("kbdproc");
-	if((kfd = open("/dev/kbd", OREAD|OCEXEC)) < 0)
-		sysfatal("/dev/kbd: %r");
-	kbin = open("/dev/kbin", OWRITE|OCEXEC);
-
-	buf2[0] = 0;
-	buf2[1] = 0;
-	buf[0] = 0;
-	kmod = 0;
-	o = 0;
-	for(;;){
-		if(buf[0] != 0){
-			n = strlen(buf)+1;
-			memmove(buf, buf+n, sizeof(buf)-n);
-		}
-		if(buf[0] == 0){
-			n = read(kfd, buf, sizeof(buf)-1);
-			if(n <= 0)
-				break;
-			buf[n-1] = 0;
-			buf[n] = 0;
-		}
-
-		switch(buf[0]){
-		case 'c':
-			if(chartorune(&r, buf+1) > 0 && r != Runeerror){
-				t = Rrepeat;
-				if(!textinput)
-					r = tolowerrune(r);
-				if(textinput || o != r){
-					send(salt[Ckey].c, &r);
-					send(salt[Ckeytype].c, &t);
-				}
-				o = 0;
-			}
-		default:
-			continue;
-
-		case 'k':
-			s = buf+1;
-			while(*s){
-				s += chartorune(&r, s);
-				if(utfrune(buf2+1, r) == nil){
-					if(r == Kalt){
-						/* magic trick: write Alt scancode to disable the "compose" mode */
-						/* FIXME: does this work in both native AND drawterm? */
-						write(kbin, "\x46", 1);
-						kmod |= KMOD_LALT;
-					}else if (r == Kshift)
-						kmod |= KMOD_LSHIFT;
-					else if(r == Kctl)
-						kmod |= KMOD_LCTRL;
-					else{
-						t = Rdown;
-						send(salt[Ckey].c, &r);
-						send(salt[Ckeytype].c, &t);
-						o = r;
-					}
-				}
-			}
-			break;
-
-		case 'K':
-			s = buf2+1;
-			while(*s){
-				s += chartorune(&r, s);
-				if(utfrune(buf+1, r) == nil){
-					if(r == Kalt)
-						kmod &= ~KMOD_LALT;
-					else if(r == Kshift)
-						kmod &= ~KMOD_LSHIFT;
-					else if(r == Kctl)
-						kmod &= ~KMOD_LCTRL;
-					else{
-						t = Rup;
-						send(salt[Ckey].c, &r);
-						send(salt[Ckeytype].c, &t);
-					}
-				}
-			}
-			break;
-		}
-		strcpy(buf2, buf);
-	}
-
-	threadexits(nil);
-}
 
 int
 SDL_Init(int mask)
@@ -212,16 +89,7 @@ SDL_Init(int mask)
 		goto err;
 	if(initdraw(nil, nil, argv0) < 0)
 		goto err;
-	if((mctl = initmouse(nil, screen)) == nil)
-		goto err;
-
-	salt[Ckey].c = chancreate(sizeof(Rune), 20);
-	salt[Ckeytype].c = chancreate(sizeof(int), 20);
-	salt[Cmouse].c = mctl->c;
-	salt[Cresize].c = mctl->resizec;
-	kctl.c = salt[Ckey].c; /* for enter() */
-
-	if(salt[Ckey].c == nil || salt[Ckeytype].c == nil || proccreate(kbdproc, nil, 4096) < 0)
+	if(npe_init_input() != 0)
 		goto err;
 
 	return 0;
@@ -231,25 +99,13 @@ err:
 }
 
 int
-SDL_EventState(Uint32, int)
-{
-	return 0;
-}
-
-SDL_Keymod
-SDL_GetModState(void)
-{
-	return kmod;
-}
-
-int
 SDL_ShowCursor(int toggle)
 {
 	if(toggle == SDL_QUERY)
 		return showcursor;
 
 	showcursor = toggle == SDL_ENABLE;
-	setcursor(mctl, (cursor == nil && showcursor) ? nil : &nocursor);
+	setcursor(npe_sdl.mctl, (cursor == nil && showcursor) ? nil : &nocursor);
 
 	return showcursor;
 }
@@ -634,8 +490,8 @@ SDL_SetCursor(SDL_Cursor *c)
 {
 	if(cursor != c){
 		cursor = c;
-		mouseredraw = 1;
-		setcursor(mctl, (cursor == nil && showcursor) ? nil : &nocursor);
+		npe_sdl.mredraw = 1;
+		setcursor(npe_sdl.mctl, (cursor == nil && showcursor) ? nil : &nocursor);
 	}
 }
 
@@ -650,171 +506,10 @@ SDL_FreeCursor(SDL_Cursor *c)
 	}
 }
 
-static int
-rune2scancode(Rune r)
-{
-	if(r >= 'a' && r <= 'z')
-		return r - 'a' + SDL_SCANCODE_A;
-	if(r >= '1' && r <= '9')
-		return r - '1' + SDL_SCANCODE_1;
-	if(r == '0')  return SDL_SCANCODE_0;
-	if(r == '\n') return SDL_SCANCODE_RETURN;
-	if(r == Kesc) return SDL_SCANCODE_ESCAPE;
-	if(r == Kbs)  return SDL_SCANCODE_BACKSPACE;
-	if(r == '\t') return SDL_SCANCODE_TAB;
-	if(r == ' ')  return SDL_SCANCODE_SPACE;
-	if(r == '-')  return SDL_SCANCODE_MINUS;
-	if(r == '=')  return SDL_SCANCODE_EQUALS;
-	if(r == '[')  return SDL_SCANCODE_LEFTBRACKET;
-	if(r == ']')  return SDL_SCANCODE_RIGHTBRACKET;
-	if(r == '\\') return SDL_SCANCODE_BACKSLASH;
-	if(r == ';')  return SDL_SCANCODE_SEMICOLON;
-	if(r == '\'') return SDL_SCANCODE_APOSTROPHE;
-	if(r == '/')  return SDL_SCANCODE_SLASH;
-
-	if(r == Kright) return SDL_SCANCODE_RIGHT;
-	if(r == Kleft) return SDL_SCANCODE_LEFT;
-	if(r == Kdown) return SDL_SCANCODE_DOWN;
-	if(r == Kup) return SDL_SCANCODE_UP;
-	if(r == Kins) return SDL_SCANCODE_INSERT;
-	if(r == Khome) return SDL_SCANCODE_HOME;
-	if(r == Kpgup) return SDL_SCANCODE_PAGEUP;
-	if(r == Kdel) return SDL_SCANCODE_DELETE;
-	if(r == Kend) return SDL_SCANCODE_END;
-	if(r == Kpgdown) return SDL_SCANCODE_PAGEDOWN;
-	if(r == Kctl) return SDL_SCANCODE_LCTRL;
-	if(r == Kshift) return SDL_SCANCODE_LSHIFT;
-	if(r == Kalt) return SDL_SCANCODE_LALT;
-	if(r == Kmod4) return SDL_SCANCODE_LGUI;
-
-	if(r >= (KF|1) && r <= (KF|12)) return SDL_SCANCODE_F1 + r - (KF|1);
-
-/* FIXME
-	SDL_SCANCODE_PRINTSCREEN = 0x46,
-	SDL_SCANCODE_SCROLLLOCK,
-	SDL_SCANCODE_NUMLOCKCLEAR,
-	SDL_SCANCODE_KP_DIVIDE,
-	SDL_SCANCODE_KP_MULTIPLY,
-	SDL_SCANCODE_KP_MINUS,
-	SDL_SCANCODE_KP_PLUS,
-	SDL_SCANCODE_KP_ENTER,
-	SDL_SCANCODE_KP_1,
-	SDL_SCANCODE_KP_2,
-	SDL_SCANCODE_KP_3,
-	SDL_SCANCODE_KP_4,
-	SDL_SCANCODE_KP_5,
-	SDL_SCANCODE_KP_6,
-	SDL_SCANCODE_KP_7,
-	SDL_SCANCODE_KP_8,
-	SDL_SCANCODE_KP_9,
-	SDL_SCANCODE_KP_0,
-	SDL_SCANCODE_KP_PERIOD,
-	SDL_SCANCODE_NONUSBACKSLASH,
-	SDL_SCANCODE_NONUSHASH,
-*/
-	/* FIXME there are some missing */
-
-	if(r == L'`' || r == L'´') /* FIXME this is most likely wrong */
-		return SDL_SCANCODE_GRAVE;
-
-	return r;
-}
-
-int
-SDL_PollEvent(SDL_Event *e)
-{
-	int t, down;
-
-	if(e == nil) /* FIXME need to buffer the event so it won't get lost */
-		return 0;
-
-	switch(alt(salt)){
-	case Ckey:
-		recv(salt[Ckeytype].c, &t);
-		if(textinput && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
-			if(t != Rrepeat)
-				break;
-			e->type = SDL_TEXTINPUT;
-			e->text.text[runetochar(e->text.text, &rune)] = 0;
-		}else if((hints & Altf4noclose) == 0 && (kmod & KMOD_LALT) != 0 && rune == (KF|4)){
-			e->type = SDL_QUIT;
-			return 1;
-		}else if(textinput && t == Rdown){
-			break;
-		}else{
-			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
-			e->key.repeat = !textinput && t == Rrepeat;
-			e->key.keysym.scancode = rune2scancode(rune);
-			e->key.keysym.sym = rune;
-		}
-		return 1;
-
-	case Cmouse:
-		e->motion.x = mouse.xy.x - screen->r.min.x;
-		e->motion.y = mouse.xy.y - screen->r.min.y;
-		if(!eqpt(mouse.xy, oldmouse.xy)){
-			mouseredraw = 1;
-			if(mouse.buttons == oldmouse.buttons){
-				e->type = SDL_MOUSEMOTION;
-				return 1;
-			}
-		}
-		if(mouse.buttons == oldmouse.buttons)
-			break;
-		/* FIXME there is a lot of hope for multiple buttons to never change its state at the same time */
-		if((down = (mouse.buttons & 1)) != (oldmouse.buttons & 1)){ /* left */
-			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
-			e->button.button = SDL_BUTTON_LEFT;
-			oldmouse.buttons = (oldmouse.buttons & ~1) | (mouse.buttons & 1);
-			return 1;
-		}
-		if((down = (mouse.buttons & 2)) != (oldmouse.buttons & 2)){ /* middle */
-			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
-			e->button.button = SDL_BUTTON_MIDDLE;
-			oldmouse.buttons = (oldmouse.buttons & ~2) | (mouse.buttons & 2);
-			return 1;
-		}
-		if((down = (mouse.buttons & 4)) != (oldmouse.buttons & 4)){ /* right */
-			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
-			e->button.button = SDL_BUTTON_RIGHT;
-			oldmouse.buttons = (oldmouse.buttons & ~4) | (mouse.buttons & 4);
-			return 1;
-		}
-		if(mouse.buttons & (8|16)){
-			e->type = SDL_MOUSEWHEEL;
-			e->wheel.x = 0;
-			e->wheel.y = (mouse.buttons & 8) ? -1 : 1;
-			return 1;
-		}
-		break;
-
-	case Cresize:
-		forceredraw = 1;
-		if(getwindow(display, Refnone) < 0){
-			fprint(2, "%r\n");
-			/* FIXME do something here? */
-			//threadexitsall(nil);
-		}
-		e->type = SDL_WINDOWEVENT;
-		e->window.event = SDL_WINDOWEVENT_EXPOSED;
-		return 1;
-	}
-
-	return 0;
-}
-
-int
-SDL_PushEvent(SDL_Event *event)
-{
-	/* FIXME does it matter? */
-	USED(event);
-	return -1;
-}
-
 void
 SDL_WarpMouseInWindow(SDL_Window *, int x, int y)
 {
-	moveto(mctl, Pt(screen->r.min.x+x, screen->r.min.y+y));
+	moveto(npe_sdl.mctl, Pt(screen->r.min.x+x, screen->r.min.y+y));
 }
 
 Uint32
@@ -823,16 +518,16 @@ SDL_GetGlobalMouseState(int *x, int *y)
 	Uint32 b;
 
 	if(x != nil)
-		*x = mouse.xy.x;
+		*x = npe_sdl.m.xy.x;
 	if(y != nil)
-		*y = mouse.xy.y;
+		*y = npe_sdl.m.xy.y;
 
 	b = 0;
-	if(mouse.buttons & 1)
+	if(npe_sdl.m.buttons & 1)
 		b |= SDL_BUTTON_LMASK;
-	if(mouse.buttons & 2)
+	if(npe_sdl.m.buttons & 2)
 		b |= SDL_BUTTON_MMASK;
-	if(mouse.buttons & 4)
+	if(npe_sdl.m.buttons & 4)
 		b |= SDL_BUTTON_RMASK;
 
 	return b;
@@ -845,9 +540,9 @@ SDL_GetMouseState(int *x, int *y)
 
 	b = SDL_GetGlobalMouseState(nil, nil);
 	if(x != nil)
-		*x = (mouse.xy.x - screen->r.min.x) * logiw / physw;
+		*x = (npe_sdl.m.xy.x - screen->r.min.x) * logiw / physw;
 	if(y != nil)
-		*y = (mouse.xy.y - screen->r.min.y) * logih / physh;
+		*y = (npe_sdl.m.xy.y - screen->r.min.y) * logih / physh;
 
 	return b;
 }
@@ -885,19 +580,19 @@ SDL_GetWindowPosition(SDL_Window *, int *x, int *y)
 SDL_bool
 SDL_IsTextInputActive(void)
 {
-	return textinput;
+	return npe_sdl.textinput;
 }
 
 void
 SDL_StartTextInput(void)
 {
-	textinput = SDL_TRUE;
+	npe_sdl.textinput = SDL_TRUE;
 }
 
 void
 SDL_StopTextInput(void)
 {
-	textinput = SDL_FALSE;
+	npe_sdl.textinput = SDL_FALSE;
 }
 
 void
@@ -975,7 +670,7 @@ SDL_RenderPresent(SDL_Renderer *)
 	static u32int *b;
 	uchar *rb;
 
-	if(!forceredraw && (forceredraw = memcmp(backcopy, byteaddr(back, ZP), logiw*logih*4)) == 0 && !mouseredraw)
+	if(!npe_sdl.fullredraw && (npe_sdl.fullredraw = memcmp(backcopy, byteaddr(back, ZP), logiw*logih*4)) == 0 && !npe_sdl.mredraw)
 		return;
 
 	r = Rect(0, 0, physw, physh);
@@ -989,7 +684,7 @@ SDL_RenderPresent(SDL_Renderer *)
 		fprint(2, "SDL_RenderPresent: %r\n");
 		return;
 	}
-	if(forceredraw || front == nil){
+	if(npe_sdl.fullredraw || front == nil){
 		rb = resize((u32int*)byteaddr(back, ZP), Dx(back->r), Dy(back->r), b, physw, physh);
 		if(front == nil && (front = allocimage(display, r, XRGB32, 0, DNofill)) == nil){
 			fprint(2, "SDL_RenderPresent: %r\n");
@@ -1002,10 +697,10 @@ SDL_RenderPresent(SDL_Renderer *)
 	}
 
 	if(cursor != nil && showcursor){
-		r.min = subpt(mouse.xy, cursor->hot);
+		r.min = subpt(npe_sdl.m.xy, cursor->hot);
 		r.max = addpt(r.min, cursor->i->r.max);
-		if(!forceredraw && oldcursor != nil){
-			clipr.min = subpt(oldmouse.xy, oldcursor->hot);
+		if(!npe_sdl.fullredraw && oldcursor != nil){
+			clipr.min = subpt(npe_sdl.om.xy, oldcursor->hot);
 			clipr.max = addpt(clipr.min, oldcursor->i->r.max);
 			combinerect(&clipr, r);
 			replclipr(screen, 0, clipr);
@@ -1014,17 +709,17 @@ SDL_RenderPresent(SDL_Renderer *)
 	draw(screen, screen->r, front, nil, ZP);
 	if(cursor != nil && showcursor)
 		draw(screen, r, cursor->i, cursor->m, ZP);
-	mouseredraw = 0;
-	oldmouse.xy = mouse.xy;
+	npe_sdl.mredraw = 0;
+	npe_sdl.om.xy = npe_sdl.m.xy;
 	oldcursor = cursor;
 
 	flushimage(display, 1);
 
-	if(forceredraw)
+	if(npe_sdl.fullredraw)
 		memmove(backcopy, byteaddr(back, ZP), logiw*logih*4);
 	else
 		replclipr(screen, 0, screen->r);
-	forceredraw = 0;
+	npe_sdl.fullredraw = 0;
 }
 
 Uint32
@@ -1040,7 +735,7 @@ SDL_RenderSetLogicalSize(SDL_Renderer *, int w, int h)
 	if(logiw != w || logih != h){
 		logiw = w;
 		logih = h;
-		forceredraw = 1;
+		npe_sdl.fullredraw = 1;
 	}
 
 	return 0;
@@ -1070,7 +765,7 @@ SDL_SetWindowSize(SDL_Window *, int w, int h)
 			close(f);
 			if(n > 0){
 				getwindow(display, Refnone);
-				forceredraw = 1;
+				npe_sdl.fullredraw = 1;
 			}
 		}
 	}
@@ -1109,7 +804,7 @@ SDL_SetWindowPosition(SDL_Window *, int x, int y)
 		close(f);
 		if(n > 0){
 			getwindow(display, Refnone);
-			forceredraw = 1;
+			npe_sdl.fullredraw = 1;
 		}
 	}
 }
@@ -1167,7 +862,7 @@ SDL_SetHint(char *name, char *value)
 {
 	/* FIXME anyone cares about name="SDL_RENDER_SCALE_QUALITY" value="(best|nearest)"? */
 	if(strcmp(name, SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4) == 0){
-		hints = (hints & ~Altf4noclose) | (atoi(value) ? Altf4noclose : 0);
+		npe_sdl.hints = (npe_sdl.hints & ~Altf4noclose) | (atoi(value) ? Altf4noclose : 0);
 		return SDL_TRUE;
 	}
 
