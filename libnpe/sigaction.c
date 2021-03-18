@@ -8,8 +8,10 @@ static int
 handler(void*, char *s)
 {
 	/* kill is kill */
-	if(strcmp(s, "kill") != 0 && strcmp(s, "threadint") != 0)
+	if(strcmp(s, "kill") != 0 && strcmp(s, "threadint") != 0){
+		fprint(2, "%s: %s\n", threadgetname(), s);
 		last(SIGSEGV);
+	}
 	return 0;
 }
 
