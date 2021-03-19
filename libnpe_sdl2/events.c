@@ -1,6 +1,3 @@
-#include <SDL2/SDL.h>
-#include <draw.h>
-#include <mouse.h>
 #include "_sdl.h"
 
 enum {

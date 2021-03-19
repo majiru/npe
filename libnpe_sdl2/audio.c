@@ -1,4 +1,4 @@
-#include <SDL2/SDL.h>
+#include "_sdl.h"
 
 enum {
 	Aout = 2,

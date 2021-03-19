@@ -1,14 +1,3 @@
-#include <npe.h>
-#include <stdint.h>
-#include <tos.h>
-#include <draw.h>
-#include <memdraw.h>
-#include <mouse.h>
-#include <cursor.h>
-#include <plumb.h>
-#include <SDL2/SDL.h>
-#include <sys/stat.h>
-#include "_npe.h"
 #include "_sdl.h"
 
 struct SDL_Window {
@@ -31,13 +20,6 @@ struct SDL_Cursor {
 	Image *i;
 	Image *m;
 	Point hot;
-};
-
-struct SDL_Thread {
-	SDL_ThreadFunction f;
-	char *name;
-	void *userdata;
-	Channel *wait;
 };
 
 static SDL_PixelFormat argb8888 = {
@@ -134,63 +116,6 @@ SDL_GetError(void)
 	snprint(err, sizeof(err), "%r");
 
 	return err;
-}
-
-static void
-sdlthread(void *p)
-{
-	SDL_Thread *t;
-	int res;
-
-	t = p;
-	if(t->name != nil)
-		threadsetname(t->name);
-
-	res = t->f(t->userdata);
-	send(t->wait, &res);
-	chanfree(t->wait);
-	free(t);
-
-	threadexits(res == 0 ? nil : "error");
-}
-
-SDL_Thread *
-SDL_CreateThread(SDL_ThreadFunction f, char *name, void *userdata)
-{
-	SDL_Thread *t;
-
-	if((t = calloc(1, sizeof(*t))) == nil)
-		return nil;
-
-	t->f = f;
-	t->name = name;
-	t->userdata = userdata;
-	t->wait = chancreate(sizeof(int), 0);
-
-	if(proccreate(sdlthread, t, mainstacksize) < 0){
-		chanfree(t->wait);
-		free(t);
-		t = nil;
-	}
-
-	return t;
-}
-
-void
-SDL_DetachThread(SDL_Thread *t)
-{
-	chanclose(t->wait);
-}
-
-
-void
-SDL_WaitThread(SDL_Thread *t, int *status)
-{
-	int r;
-
-	recv(t->wait, &r);
-	if(status != nil)
-		*status = r;
 }
 
 static void *
@@ -964,12 +889,6 @@ SDL_HasClipboardText(void)
 {
 	/* most def */
 	return SDL_TRUE;
-}
-
-void
-SDL_SetThreadPriority(int)
-{
-	/* nothing to do here */
 }
 
 void

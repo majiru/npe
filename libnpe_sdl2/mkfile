@@ -9,6 +9,7 @@ OFILES=\
 	audio.$O\
 	events.$O\
 	sdl2.$O\
+	threads.$O\
 
 UPDATE=\
 	mkfile\

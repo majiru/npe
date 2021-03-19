@@ -1,3 +1,14 @@
+#include <SDL2/SDL.h>
+#include <sys/stat.h>
+#include <stdint.h>
+#include <tos.h>
+#include <draw.h>
+#include <memdraw.h>
+#include <mouse.h>
+#include <cursor.h>
+#include <plumb.h>
+#include "_npe.h"
+
 struct npe_sdl {
 	Mousectl *mctl;
 	Mouse m, om;
