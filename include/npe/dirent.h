@@ -3,11 +3,19 @@
 
 #include <npe.h>
 
+#ifndef _DIRENT_HAVE_D_TYPE
+#define _DIRENT_HAVE_D_TYPE 1
+#endif
+
 enum {
-	DT_LNK = -1,
 	DT_UNKNOWN = 0,
 	DT_FILE,
 	DT_DIR,
+	DT_LNK = DT_UNKNOWN,
+	DT_BLK = DT_UNKNOWN,
+	DT_CHR = DT_UNKNOWN,
+	DT_FIFO = DT_UNKNOWN,
+	DT_SOCK = DT_UNKNOWN,
 };
 
 struct dirent {
