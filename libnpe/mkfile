@@ -19,6 +19,7 @@ OFILES=\
 	fts_read.$O\
 	fts_set.$O\
 	getenv.$O\
+	gettimeofday.$O\
 	iconv.$O\
 	iconv_close.$O\
 	iconv_open.$O\
