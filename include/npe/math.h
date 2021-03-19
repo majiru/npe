@@ -3,6 +3,8 @@
 
 #include <npe.h>
 
+#define M_PI 3.14159265358979323846
+
 #define isnan isNaN
 
 #define acosf acos
@@ -17,6 +19,7 @@
 #define fabsf fabs
 #define floorf floor
 #define fmodf fmod
+#define powf pow
 
 double exp2(double);
 #define exp2f exp2
