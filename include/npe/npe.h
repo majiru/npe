@@ -14,6 +14,7 @@
 /* some programs do not #include <strings.h> */
 #define strcasecmp cistrcmp
 #define strncasecmp cistrncmp
+#define strcasestr cistrstr
 
 #ifndef __attribute__
 #define __attribute__(a)
