@@ -5,23 +5,20 @@ LIBS=\
 	libnpe_pthread\
 	libnpe_sdl2\
 
-all clean:VQ:
+default:VQ:
+	mk all
+
+%:VQ:
 	for (i in $LIBS) @{
 		cd $i && mk $target
 	}
+
+nuke:VQ: nukeheaders
+
+install:VQ: installheaders
 
 nukeheaders:VQ:
 	rm -rf /sys/include/npe
 
-nuke:VQ: nukeheaders
-	for (i in $LIBS) @{
-		cd $i && mk $target
-	}
-
 installheaders:VQ:
 	mkdir -p /sys/include/npe && dircp include/npe /sys/include/npe
-
-install:VQ: installheaders
-	for (i in $LIBS) @{
-		cd $i && mk $target
-	}
