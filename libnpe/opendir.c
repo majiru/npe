@@ -1,4 +1,5 @@
 #include <dirent.h>
+#include <errno.h>
 #include "_dirent.h"
 
 DIR *
@@ -18,8 +19,12 @@ opendir(char *name)
 	}
 
 	free(dir);
-	if(d == nil)
-		close(fd);
+	if(d == nil){
+		if(fd >= 0)
+			close(fd);
+		else
+			errno = ENOENT;
+	}
 
 	return d;
 }

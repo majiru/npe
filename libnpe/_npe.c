@@ -3,6 +3,8 @@
 #include <sys/stat.h>
 #include "_npe.h"
 
+int errno = 0;
+
 /*
  * nsec() is wallclock and can be adjusted by timesync
  * so need to use cycles() instead, but fall back to
