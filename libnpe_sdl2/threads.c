@@ -29,8 +29,9 @@ SDL_CreateThreadWithStackSize(SDL_ThreadFunction f, const char *name, size_t sta
 	t->userdata = data;
 	t->wait = chancreate(sizeof(int), 0);
 
-	if(proccreate(sdlthread, t, stacksz) < 0){
-		chanfree(t->wait);
+	if(t->wait == nil || proccreate(sdlthread, t, stacksz) < 0){
+		if(t->wait != nil)
+			chanfree(t->wait);
 		free(t);
 		t = nil;
 	}
@@ -47,7 +48,8 @@ SDL_CreateThread(SDL_ThreadFunction f, char *name, void *data)
 void
 SDL_DetachThread(SDL_Thread *t)
 {
-	chanclose(t->wait);
+	if(t != nil)
+		chanclose(t->wait);
 }
 
 void
@@ -55,9 +57,11 @@ SDL_WaitThread(SDL_Thread *t, int *status)
 {
 	int r;
 
-	recv(t->wait, &r);
-	if(status != nil)
-		*status = r;
+	if(t != nil){
+		recv(t->wait, &r);
+		if(status != nil)
+			*status = r;
+	}
 }
 
 void

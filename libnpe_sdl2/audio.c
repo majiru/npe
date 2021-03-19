@@ -224,8 +224,10 @@ err:
 	}
 	free(a->buf);
 	a->buf = nil;
-	chanfree(a->wait);
-	a->wait = nil;
+	if(a->wait != nil){
+		chanfree(a->wait);
+		a->wait = nil;
+	}
 
 	return 0;
 }
