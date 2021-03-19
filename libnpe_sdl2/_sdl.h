@@ -24,4 +24,5 @@ enum {
 
 extern struct npe_sdl npe_sdl;
 
-int npe_init_input(void);
+int npe_sdl_init_input(void);
+void *npe_sdl_scale(u32int *src, int iw, int ih, u32int *dst, int ow, int oh);
