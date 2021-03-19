@@ -2,6 +2,7 @@
 
 LIBS=\
 	libnpe\
+	libnpe_pthread\
 	libnpe_sdl2\
 
 all clean:VQ:

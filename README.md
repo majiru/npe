@@ -5,13 +5,19 @@
 *WIP*
 
 The project tries to provide a minimalistic (and mostly
-non-conformant) POSIX environment with several additional libraries
-(cut-down version of SDL2 from scratch for now) to ease up porting of
-software to 9front.  The goal is to be able to build and run
-non-native GUI software with very minimal changes, if any.
+non-conformant) POSIX environment with several additional libraries to
+ease up porting of software to 9front.  The goal is to be able to
+build and run non-native GUI software with very minimal changes, if
+any.
 
 Unlike APE, NPE is fully native and is not trying to hide any of the
 native Plan 9 APIs.
+
+## Status
+
+* Some POSIX stuff is available
+* SDL2 basics (video, audio, input, events)
+* pthread basics
 
 ## Using NPE
 
