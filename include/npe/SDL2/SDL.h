@@ -19,6 +19,7 @@ typedef enum {SDL_FALSE, SDL_TRUE} SDL_bool;
 #include <SDL2/SDL_audio.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_thread.h>
+#include <SDL2/SDL_rwops.h>
 
 typedef struct SDL_Window SDL_Window;
 typedef struct SDL_Renderer SDL_Renderer;

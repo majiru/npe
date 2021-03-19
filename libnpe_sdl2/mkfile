@@ -8,6 +8,7 @@ HFILES=\
 OFILES=\
 	audio.$O\
 	events.$O\
+	rwops.$O\
 	sdl2.$O\
 	threads.$O\
 
