@@ -31,14 +31,8 @@ char *npe_getenv(char *s);
 #include <thread.h>
 #define main npe_main_renamed
 #pragma lib "libthread.a"
-#ifndef exit
-#define exit(x) threadexitsall(x == 0 ? nil : "error")
-#endif
 #endif
 
-#ifndef exit
-void exits(char *);
-#define exit(x) exits(x == 0 ? nil : "error")
-#endif
+extern void (*exit)(int);
 
 #endif

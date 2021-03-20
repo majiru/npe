@@ -3,7 +3,14 @@
 #include <sys/stat.h>
 #include "_npe.h"
 
+static void
+npe_exit(int x)
+{
+	exits(x == 0 ? nil : "error");
+}
+
 int errno = 0;
+void (*exit)(int) = npe_exit;
 
 /*
  * nsec() is wallclock and can be adjusted by timesync

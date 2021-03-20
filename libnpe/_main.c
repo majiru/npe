@@ -3,13 +3,21 @@
 #include <thread.h>
 
 int npe_main_renamed(int argc, char *argv[]);
-
 int mainstacksize = 256*1024;
+extern void (*exit)(int);
+
+static void
+npe_threadexit(int x)
+{
+	threadexitsall(x == 0 ? nil : "error");
+}
 
 void
 threadmain(int argc, char *argv[])
 {
 	setfcr(getfcr() & ~(FPINVAL|FPOVFL));
+
+	exit = npe_threadexit;
 
 	argv0 = *argv; /* for sdl to set at least some kind of label */
 
