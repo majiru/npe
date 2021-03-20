@@ -10,6 +10,7 @@ OFILES=\
 	events.$O\
 	image.$O\
 	rwops.$O\
+	scale.$O\
 	sdl2.$O\
 	threads.$O\
 

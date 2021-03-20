@@ -29,7 +29,7 @@ static int rune2scancode(Rune r);
 static void kbdproc(void *);
 
 int
-npe_init_input(void)
+npe_sdl_init_input(void)
 {
 	if((npe_sdl.mctl = initmouse(nil, screen)) == nil)
 		return -1;
