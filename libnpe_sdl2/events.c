@@ -129,7 +129,7 @@ SDL_PollEvent(SDL_Event *e)
 		if(npe_sdl.m.buttons & (8|16)){
 			e->type = SDL_MOUSEWHEEL;
 			e->wheel.x = 0;
-			e->wheel.y = (npe_sdl.m.buttons & 8) ? -1 : 1;
+			e->wheel.y = (npe_sdl.m.buttons & 8) ? 1 : -1;
 			return 1;
 		}
 		break;
