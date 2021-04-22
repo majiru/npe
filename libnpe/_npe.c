@@ -60,7 +60,7 @@ npe_nsleep(uvlong ns)
 			sleep(70);
 		else if (end - ns > 25000000ULL)
 			sleep(20);
-		else if (end - ns > 10000000ULL)
+		else if (end - ns > 1000000ULL)
 			sleep(1);
 		else
 			break;
