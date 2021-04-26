@@ -77,7 +77,7 @@ SDL_PollEvent(SDL_Event *e)
 	switch(alt(salt)){
 	case Ckey:
 		recv(salt[Ckeytype].c, &t);
-		if(npe_sdl.textinput && kmod == 0 && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
+		if(npe_sdl.textinput && (kmod & ~KMOD_LSHIFT) == 0 && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
 			if(t != Rrepeat)
 				break;
 			e->type = SDL_TEXTINPUT;
