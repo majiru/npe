@@ -2,6 +2,7 @@
 
 LIBS=\
 	libnpe\
+	libnpe_portmidi\
 	libnpe_pthread\
 	libnpe_sdl2\
 
