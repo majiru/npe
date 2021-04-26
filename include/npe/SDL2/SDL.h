@@ -44,7 +44,8 @@ typedef union SDL_Color SDL_Color;
 #define SDLCALL
 
 #define SDL_zero(x) do{ memset(&(x), 0, sizeof(x)); }while(0)
-#define SDL_realloc(p, sz) realloc(p, sz)
+#define SDL_memset memset
+#define SDL_realloc realloc
 
 void SDL_StopTextInput(void);
 SDL_bool SDL_HasSSE(void);
