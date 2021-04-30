@@ -16,10 +16,14 @@
 #define tanf tan
 
 #define ceilf ceil
+#define expf exp
 #define fabsf fabs
 #define floorf floor
 #define fmodf fmod
+#define logf log
+#define log10f log10
 #define powf pow
+#define sqrtf sqrt
 
 double exp2(double);
 #define exp2f exp2
