@@ -1,4 +1,5 @@
 #include <signal.h>
+#include <thread.h>
 
 /* FIXME this only supports a single handler */
 

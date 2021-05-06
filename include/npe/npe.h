@@ -28,7 +28,6 @@ char *npe_getenv(char *s);
 
 /* to override "main" with our own threadmain */
 #ifndef __plan9_keep_main__
-#include <thread.h>
 #define main npe_main_renamed
 #pragma lib "libthread.a"
 #endif
