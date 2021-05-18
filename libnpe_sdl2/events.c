@@ -76,6 +76,7 @@ SDL_PollEvent(SDL_Event *e)
 
 	switch(alt(salt)){
 	case Ckey:
+		memset(e, 0, sizeof(*e));
 		recv(salt[Ckeytype].c, &t);
 		if(npe_sdl.textinput && (kmod & ~KMOD_LSHIFT) == 0 && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
 			if(t != Rrepeat)
@@ -96,6 +97,7 @@ SDL_PollEvent(SDL_Event *e)
 		return 1;
 
 	case Cmouse:
+		memset(e, 0, sizeof(*e));
 		e->motion.x = npe_sdl.m.xy.x - screen->r.min.x;
 		e->motion.y = npe_sdl.m.xy.y - screen->r.min.y;
 		if(!eqpt(npe_sdl.m.xy, npe_sdl.om.xy)){
@@ -135,6 +137,7 @@ SDL_PollEvent(SDL_Event *e)
 		break;
 
 	case Cresize:
+		memset(e, 0, sizeof(*e));
 		npe_sdl.fullredraw = 1;
 		if(getwindow(display, Refnone) < 0){
 			fprint(2, "%r\n");
