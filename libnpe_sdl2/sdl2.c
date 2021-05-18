@@ -5,7 +5,8 @@ struct SDL_Window {
 };
 
 struct SDL_Renderer {
-	int dummy;
+	int logiw;
+	int logih;
 };
 
 struct SDL_Texture {
@@ -31,7 +32,6 @@ static SDL_Renderer oneren;
 static Memimage *back;
 static u8int *backcopy;
 static Image *front;
-static int logiw, logih;
 static int physw, physh;
 static SDL_Cursor *oldcursor, *cursor;
 static int showcursor = SDL_ENABLE;
@@ -465,9 +465,9 @@ SDL_GetMouseState(int *x, int *y)
 
 	b = SDL_GetGlobalMouseState(nil, nil);
 	if(x != nil)
-		*x = (npe_sdl.m.xy.x - screen->r.min.x) * logiw / physw;
+		*x = npe_sdl.m.xy.x - screen->r.min.x;
 	if(y != nil)
-		*y = (npe_sdl.m.xy.y - screen->r.min.y) * logih / physh;
+		*y = npe_sdl.m.xy.y - screen->r.min.y;
 
 	return b;
 }
@@ -527,9 +527,18 @@ SDL_Delay(Uint32 ms)
 }
 
 int
-SDL_RenderCopy(SDL_Renderer *, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
+SDL_RenderCopy(SDL_Renderer *rend, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 {
 	Rectangle sr, dr;
+	int logiw, logih;
+
+	if(rend->logiw > 0 && rend->logih > 0){
+		logiw = rend->logiw;
+		logih = rend->logih;
+	}else{
+		logiw = physw;
+		logih = physh;
+	}
 
 	if(sre != nil){
 		sr.min = Pt(sre->x, sre->y);
@@ -563,11 +572,20 @@ SDL_RenderCopy(SDL_Renderer *, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 }
 
 void
-SDL_RenderPresent(SDL_Renderer *)
+SDL_RenderPresent(SDL_Renderer *rend)
 {
 	Rectangle r, clipr;
 	static u32int *b;
 	uchar *rb;
+	int logiw, logih;
+
+	if(rend->logiw > 0 && rend->logih > 0){
+		logiw = rend->logiw;
+		logih = rend->logih;
+	}else{
+		logiw = physw;
+		logih = physh;
+	}
 
 	if(!npe_sdl.fullredraw && (npe_sdl.fullredraw = memcmp(backcopy, byteaddr(back, ZP), logiw*logih*4)) == 0 && !npe_sdl.mredraw)
 		return;
@@ -629,11 +647,11 @@ SDL_GetWindowFlags(SDL_Window *)
 }
 
 int
-SDL_RenderSetLogicalSize(SDL_Renderer *, int w, int h)
+SDL_RenderSetLogicalSize(SDL_Renderer *r, int w, int h)
 {
-	if(logiw != w || logih != h){
-		logiw = w;
-		logih = h;
+	if(r->logiw != w || r->logih != h){
+		r->logiw = w;
+		r->logih = h;
 		npe_sdl.fullredraw = 1;
 	}
 
@@ -641,12 +659,12 @@ SDL_RenderSetLogicalSize(SDL_Renderer *, int w, int h)
 }
 
 int
-SDL_GetRendererOutputSize(SDL_Renderer *, int *w, int *h)
+SDL_GetRendererOutputSize(SDL_Renderer *r, int *w, int *h)
 {
 	if(w != nil)
-		*w = logiw;
+		*w = r->logiw;
 	if(h != nil)
-		*h = logih;
+		*h = r->logih;
 
 	return 0;
 }
@@ -788,7 +806,6 @@ SDL_CreateWindow(char *title, int x, int y, int w, int h, Uint32)
 SDL_Renderer *
 SDL_CreateRenderer(SDL_Window *, int, Uint32)
 {
-	SDL_RenderSetLogicalSize(nil, physw, physh);
 	return &oneren;
 }
 
