@@ -300,12 +300,12 @@ SDL_free(void *p)
 }
 
 SDL_Surface *
-SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
+SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 {
 	SDL_Surface *s;
 	int n;
 
-	USED(rm, gm, bm, am); /* FIXME masks */
+	USED(flags, rm, gm, bm, am); /* FIXME flags & masks */
 
 	n = w*h*bpp/8;
 	if((s = calloc(1, sizeof(*s)+n)) == nil){
@@ -328,17 +328,29 @@ SDL_Surface *
 SDL_CreateRGBSurfaceFrom(Uint32 *pixels, int w, int h, int bpp, int pitch, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 {
 	SDL_Surface *s;
-	int n;
-
-	USED(pitch); /* FIXME pitch */
+	int n, y;
 
 	if((s = SDL_CreateRGBSurface(0, w, h, bpp, rm, gm, bm, am)) == nil)
 		return nil;
 
-	n = w*h*bpp/8;
-	memmove(s->pixels, pixels, n);
+	n = w*bpp/8;
+	for(y = 0; y < h; y++){
+		memmove(s->pixels + y*n, pixels, n);
+		pixels += pitch / sizeof(Uint32);
+	}
 
 	return s;
+}
+
+SDL_Surface *
+SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
+{
+	if(fmt != SDL_PIXELFORMAT_ARGB8888){
+		werrstr("SDL_CreateRGBSurfaceWithFormat: FIXME non-argb8888");
+		return nil;
+	}
+
+	return SDL_CreateRGBSurface(flags, w, h, bpp, 0, 0, 0, 0);
 }
 
 void
