@@ -37,6 +37,10 @@
 #define INT16_MAX 0x7fff
 #endif
 
+#ifndef UINT16_MAX
+#define UINT16_MAX 0xffff
+#endif
+
 #ifndef INT32_MAX
 #define INT32_MAX  0x7fffffff
 #endif
