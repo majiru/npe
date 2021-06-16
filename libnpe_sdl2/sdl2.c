@@ -325,19 +325,18 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 }
 
 SDL_Surface *
-SDL_CreateRGBSurfaceFrom(Uint32 *pixels, int w, int h, int bpp, int pitch, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
+SDL_CreateRGBSurfaceFrom(void *pixels, int w, int h, int bpp, int pitch, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 {
 	SDL_Surface *s;
+	u8int *p;
 	int n, y;
 
 	if((s = SDL_CreateRGBSurface(0, w, h, bpp, rm, gm, bm, am)) == nil)
 		return nil;
 
 	n = w*bpp/8;
-	for(y = 0; y < h; y++){
-		memmove(s->pixels + y*n, pixels, n);
-		pixels += pitch / sizeof(Uint32);
-	}
+	for(y = 0, p = pixels; y < h; y++, p += pitch)
+		memmove(s->pixels + y*n, p, n);
 
 	return s;
 }
@@ -675,6 +674,28 @@ SDL_RenderPresent(SDL_Renderer *rend)
 	else
 		replclipr(screen, 0, screen->r);
 	npe_sdl.fullredraw = 0;
+}
+
+int
+SDL_RenderReadPixels(SDL_Renderer *rend, SDL_Rect *rect, Uint32 fmt, void *pixels, int pitch)
+{
+	Rectangle r;
+
+	USED(pitch); /* FIXME pitch & fmt */
+
+	if(fmt != SDL_PIXELFORMAT_ARGB8888){
+		werrstr("SDL_RenderReadPixels: FIXME non-argb8888");
+		return -1;
+	}
+
+	if(rect != nil)
+		r = Rect(rect->x, rect->y, rect->x+rect->w, rect->y+rect->h);
+	else
+		r = Rect(0, 0, rend->logiw, rend->logih);
+
+	unloadmemimage(back, r, pixels, Dx(r)*Dy(r)*4);
+
+	return 0;
 }
 
 Uint32
