@@ -30,6 +30,7 @@ OFILES=\
 	lrint.$O\
 	lrintf.$O\
 	mkdir.$O\
+	mktime.$O\
 	opendir.$O\
 	readdir.$O\
 	rename.$O\
