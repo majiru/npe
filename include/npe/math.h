@@ -41,5 +41,6 @@ int lrintf(float f);
 long lrint(double d);
 
 int isinf(double d);
+int isnormal(double d);
 
 #endif
