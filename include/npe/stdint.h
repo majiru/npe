@@ -16,4 +16,7 @@ typedef intptr ptrdiff_t;
 typedef intptr intptr_t;
 typedef uintptr uintptr_t;
 
+typedef vlong intmax_t;
+typedef uvlong uintmax_t;
+
 #endif
