@@ -5,6 +5,12 @@
 
 #define M_PI 3.14159265358979323846
 
+float npe_infinity(void);
+#define INFINITY (npe_infinity())
+
+float npe_nan(void);
+#define NAN (npe_nan())
+
 #define isnan isNaN
 
 #define acosf acos

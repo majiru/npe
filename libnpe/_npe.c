@@ -86,3 +86,23 @@ npe_mkdirp(char *s, int perm)
 
 	return 0;
 }
+
+float
+npe_infinity(void)
+{
+	union {float f; u32int i;} u;
+
+	u.i = 0x7f800000;
+
+	return u.f;
+}
+
+float
+npe_nan(void)
+{
+	union {float f; u32int i;} u;
+
+	u.i = 0x7fbfffff;
+
+	return u.f;
+}
