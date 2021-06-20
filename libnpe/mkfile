@@ -23,6 +23,7 @@ OFILES=\
 	iconv.$O\
 	iconv_close.$O\
 	iconv_open.$O\
+	isinf.$O\
 	localtime.$O\
 	log2.$O\
 	lrint.$O\

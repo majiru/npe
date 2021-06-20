@@ -40,4 +40,6 @@ double trunc(double);
 int lrintf(float f);
 long lrint(double d);
 
+int isinf(double d);
+
 #endif
