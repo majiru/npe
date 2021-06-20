@@ -7,4 +7,6 @@
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
 
+int setenv(char *name, char *value, int overwrite);
+
 #endif
