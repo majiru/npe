@@ -2,6 +2,7 @@
 #define _npe_sys_time_h_
 
 #include <npe.h>
+#include <time.h>
 
 struct timeval {
 	time_t tv_sec;
