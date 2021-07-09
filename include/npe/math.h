@@ -49,4 +49,8 @@ long lrint(double d);
 int isinf(double d);
 int isnormal(double d);
 
+#define isfinite(x) (!isinf(x))
+/* FIXME this is totally wrong */
+#define signbit(x) (x == -0.0 || x < 0.0)
+
 #endif

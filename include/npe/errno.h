@@ -5,6 +5,7 @@
 
 enum {
 	ENOENT = 2,
+	ERANGE = 34,
 };
 
 extern int errno;

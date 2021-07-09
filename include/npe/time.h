@@ -21,6 +21,8 @@ struct tm {
 
 #define localtime npe_localtime
 struct tm *npe_localtime(time_t *timep);
+#define gmtime npe_gmtime
+struct tm *npe_gmtime(time_t *timep);
 size_t strftime(char *s, size_t max, const char *format, const struct tm *tm);
 time_t mktime(struct tm *tm);
 

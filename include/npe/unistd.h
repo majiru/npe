@@ -51,5 +51,6 @@ struct stat {
 int npe_stat(char *filename, struct stat *buf);
 int access(char *name, int mode);
 void usleep(useconds_t us);
+int isatty(int fd);
 
 #endif

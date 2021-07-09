@@ -20,9 +20,11 @@ OFILES=\
 	fts_set.$O\
 	getenv.$O\
 	gettimeofday.$O\
+	gmtime.$O\
 	iconv.$O\
 	iconv_close.$O\
 	iconv_open.$O\
+	isatty.$O\
 	isinf.$O\
 	isnormal.$O\
 	localtime.$O\
