@@ -41,6 +41,10 @@ struct SDL_Event {
 		int button;
 	}button;
 	struct {
+		int button;
+		int state;
+	}cbutton;
+	struct {
 		int x, y;
 	}motion;
 	struct {
@@ -57,5 +61,6 @@ struct SDL_Event {
 int SDL_EventState(Uint32, int);
 int SDL_PollEvent(SDL_Event *event);
 int SDL_PushEvent(SDL_Event *event);
+int SDL_RegisterEvents(int);
 
 #endif

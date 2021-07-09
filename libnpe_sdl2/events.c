@@ -59,6 +59,13 @@ SDL_EventState(Uint32, int)
 }
 
 int
+SDL_RegisterEvents(int)
+{
+	/* FIXME this will need implementation if SDL_PushEvent is */
+	return -1;
+}
+
+int
 SDL_PushEvent(SDL_Event *event)
 {
 	/* FIXME does it matter? */
