@@ -2,8 +2,6 @@
 
 "Native Porting Environment" for 9front, pronounced "nope".
 
-*WIP*
-
 The project tries to provide a minimalistic (and mostly
 non-conformant) POSIX environment with several additional libraries to
 ease up porting of software to 9front.  The goal is to be able to
