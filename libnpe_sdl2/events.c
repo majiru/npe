@@ -294,6 +294,7 @@ kbdproc(void *)
 						o = npe_sdl.textinput ? r : tolowerrune(r);
 						continue;
 					}
+					o = r;
 					send(salt[Ckey].c, &r);
 					send(salt[Ckeytype].c, &t);
 					t = Rrepeat;
