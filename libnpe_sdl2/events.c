@@ -197,6 +197,7 @@ rune2scancode(Rune r)
 	if(r == Kshift) return SDL_SCANCODE_LSHIFT;
 	if(r == Kalt) return SDL_SCANCODE_LALT;
 	if(r == Kmod4) return SDL_SCANCODE_LGUI;
+	if(r == Kaltgr) return SDL_SCANCODE_RALT;
 
 	if(r >= (KF|1) && r <= (KF|12)) return SDL_SCANCODE_F1 + r - (KF|1);
 
@@ -277,6 +278,7 @@ kbdproc(void *)
 			while(*s){
 				s += chartorune(&r, s);
 				if(utfrune(buf2+1, r) == nil){
+					t = Rdown;
 					if(r == Kalt){
 						/* magic trick: write Alt scancode to disable the "compose" mode */
 						/* FIXME: does this work in both native AND drawterm? */
@@ -286,10 +288,15 @@ kbdproc(void *)
 						kmod |= KMOD_LSHIFT;
 					else if(r == Kctl)
 						kmod |= KMOD_LCTRL;
+					else if(r == Kaltgr)
+						kmod |= KMOD_RALT;
 					else{
-						t = Rdown;
 						o = npe_sdl.textinput ? r : tolowerrune(r);
+						continue;
 					}
+					send(salt[Ckey].c, &r);
+					send(salt[Ckeytype].c, &t);
+					t = Rrepeat;
 				}
 			}
 			break;
