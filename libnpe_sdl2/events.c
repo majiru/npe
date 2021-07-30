@@ -76,7 +76,7 @@ SDL_PushEvent(SDL_Event *event)
 int
 SDL_PollEvent(SDL_Event *e)
 {
-	int t, down;
+	int t, down, text;
 
 	if(e == nil) /* FIXME need to buffer the event so it won't get lost */
 		return 0;
@@ -85,7 +85,8 @@ SDL_PollEvent(SDL_Event *e)
 	case Ckey:
 		memset(e, 0, sizeof(*e));
 		recv(salt[Ckeytype].c, &t);
-		if(npe_sdl.textinput && (kmod & ~KMOD_LSHIFT) == 0 && rune >= 0x20 && (rune < KF || rune >= KF+0x1000)){
+		text = rune >= 0x20 && (rune < KF || rune >= KF+0x1000);
+		if(npe_sdl.textinput && (kmod & ~KMOD_LSHIFT) == 0 && text){
 			if(t != Rrepeat)
 				break;
 			e->type = SDL_TEXTINPUT;
@@ -93,7 +94,7 @@ SDL_PollEvent(SDL_Event *e)
 		}else if((npe_sdl.hints & Altf4noclose) == 0 && (kmod & KMOD_LALT) != 0 && rune == (KF|4)){
 			e->type = SDL_QUIT;
 			return 1;
-		}else if(npe_sdl.textinput && t == Rdown){
+		}else if(npe_sdl.textinput && t == Rrepeat && !text){
 			break;
 		}else{
 			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
