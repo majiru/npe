@@ -290,6 +290,8 @@ kbdproc(void *)
 						kmod |= KMOD_LCTRL;
 					else if(r == Kaltgr)
 						kmod |= KMOD_RALT;
+					else if(r == Kmod4)
+						kmod |= KMOD_LGUI;
 					else{
 						o = npe_sdl.textinput ? r : tolowerrune(r);
 						continue;
