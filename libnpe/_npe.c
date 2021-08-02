@@ -56,11 +56,11 @@ npe_nsleep(uvlong ns)
 	end = start + ns;
 	ns = start;
 	do{
-		if(end - ns > 750000000ULL)
-			sleep(70);
-		else if (end - ns > 25000000ULL)
+		if(end - ns > 85*Nmsec)
+			sleep(80);
+		else if (end - ns > 25*Nmsec)
 			sleep(20);
-		else if (end - ns > 1000000ULL)
+		else if (end - ns > 1*Nmsec)
 			sleep(1);
 		else
 			break;

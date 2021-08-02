@@ -8,8 +8,8 @@ gettimeofday(struct timeval *tp, struct timezone *tzp)
 
 	USED(tzp);
 	t = npe_nanosec();
-	tp->tv_sec = t / 1000000000ULL;
-	tp->tv_usec = (t / 1000ULL)%1000000ULL;
+	tp->tv_sec = t / Nsec;
+	tp->tv_usec = (t / 1000ULL) % Nmsec;
 
 	return 0;
 }

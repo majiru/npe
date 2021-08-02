@@ -12,6 +12,7 @@
 
 #ifndef Nsec
 #define Nsec 1000000000ULL
+#define Nmsec 1000000ULL
 uvlong npe_nanosec(void);
 void npe_nsleep(uvlong ns);
 int npe_mkdirp(char *s, int perm);
