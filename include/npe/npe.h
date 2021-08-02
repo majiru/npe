@@ -3,18 +3,35 @@
 
 #pragma lib "libnpe.a"
 
+#ifndef nil
 #include <u.h>
+#endif
+#ifndef nelem
 #include <libc.h>
+#endif
+
+#ifndef Nsec
+#define Nsec 1000000000ULL
+uvlong npe_nanosec(void);
+void npe_nsleep(uvlong ns);
+int npe_mkdirp(char *s, int perm);
+#endif
 
 /* programs quite often do not include these directly */
+#ifndef NULL
 #include </sys/include/stdio.h>
+#endif
+#ifndef isalpha
 #include </sys/include/ctype.h>
+#endif
 #include <stddef.h>
 
 /* some programs do not #include <strings.h> */
+#ifndef strcasecmp
 #define strcasecmp cistrcmp
 #define strncasecmp cistrncmp
 #define strcasestr cistrstr
+#endif
 
 #ifndef __attribute__
 #define __attribute__(a)
