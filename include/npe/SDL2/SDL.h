@@ -14,13 +14,6 @@ typedef u16int Uint16;
 typedef u32int Uint32;
 typedef enum {SDL_FALSE, SDL_TRUE} SDL_bool;
 
-#include <SDL2/SDL_keycode.h>
-#include <SDL2/SDL_scancode.h>
-#include <SDL2/SDL_audio.h>
-#include <SDL2/SDL_events.h>
-#include <SDL2/SDL_thread.h>
-#include <SDL2/SDL_rwops.h>
-
 typedef struct SDL_Window SDL_Window;
 typedef struct SDL_Renderer SDL_Renderer;
 typedef struct SDL_Texture SDL_Texture;
@@ -34,10 +27,11 @@ typedef int SDL_RendererFlip;
 typedef struct SDL_DisplayMode SDL_DisplayMode;
 typedef int SDL_SystemCursor;
 typedef union SDL_Color SDL_Color;
+typedef struct SDL_Palette SDL_Palette;
 
 #pragma incomplete SDL_Cursor
-#pragma incomplete SDL_PixelFormat
 #pragma incomplete SDL_Renderer
+#pragma incomplete SDL_Surface
 #pragma incomplete SDL_Texture
 #pragma incomplete SDL_Window
 
@@ -46,6 +40,13 @@ typedef union SDL_Color SDL_Color;
 #define SDL_zero(x) do{ memset(&(x), 0, sizeof(x)); }while(0)
 #define SDL_memset memset
 #define SDL_realloc realloc
+
+#include <SDL2/SDL_keycode.h>
+#include <SDL2/SDL_scancode.h>
+#include <SDL2/SDL_audio.h>
+#include <SDL2/SDL_events.h>
+#include <SDL2/SDL_thread.h>
+#include <SDL2/SDL_rwops.h>
 
 void SDL_StopTextInput(void);
 SDL_bool SDL_HasSSE(void);
@@ -84,6 +85,7 @@ SDL_Cursor *SDL_CreateColorCursor(SDL_Surface *surface, int hot_x, int hot_y);
 void SDL_WarpMouseInWindow(SDL_Window *window, int x, int y);
 void SDL_RenderGetScale(SDL_Renderer *renderer, float *scaleX, float *scaleY);
 void SDL_GetWindowSize(SDL_Window *window, int *w, int *h);
+SDL_Surface *SDL_GetWindowSurface(SDL_Window *w);
 void SDL_GetWindowPosition(SDL_Window *window, int *x, int *y);
 Uint32 SDL_GetMouseState(int *x, int *y);
 SDL_bool SDL_IsTextInputActive(void);
@@ -214,8 +216,7 @@ struct SDL_Surface {
 	uchar pixels[];
 };
 
-struct SDL_DisplayMode
-{
+struct SDL_DisplayMode {
 	int format;
 	int w;
 	int h;
@@ -226,6 +227,16 @@ union SDL_Color {
 	struct {
 		Uint8 r, g, b, a;
 	};
+};
+
+struct SDL_Palette {
+	int ncolors;
+	SDL_Color *colors;
+};
+
+struct SDL_PixelFormat {
+	SDL_Palette *palette;
+	int format;
 };
 
 #endif

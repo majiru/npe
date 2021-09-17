@@ -14,10 +14,6 @@ struct SDL_Texture {
 	SDL_BlendMode blend;
 };
 
-struct SDL_PixelFormat {
-	int format;
-};
-
 struct SDL_Cursor {
 	Image *i;
 	Image *m;
@@ -344,12 +340,22 @@ SDL_CreateRGBSurfaceFrom(void *pixels, int w, int h, int bpp, int pitch, Uint32 
 SDL_Surface *
 SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 {
-	if(fmt != SDL_PIXELFORMAT_ARGB8888){
-		werrstr("SDL_CreateRGBSurfaceWithFormat: FIXME non-argb8888");
+	SDL_PixelFormat *f;
+	SDL_Surface *s;
+
+	if(fmt == SDL_PIXELFORMAT_ARGB8888)
+		f = &argb8888;
+	else{
+		werrstr("SDL_CreateRGBSurfaceWithFormat: FIXME format %8ux not implemented", fmt);
 		return nil;
 	}
 
-	return SDL_CreateRGBSurface(flags, w, h, bpp, 0, 0, 0, 0);
+	if((s = SDL_CreateRGBSurface(flags, w, h, bpp, 0, 0, 0, 0)) == nil)
+		return nil;
+
+	s->format = f;
+
+	return s;
 }
 
 void
@@ -1036,4 +1042,11 @@ SDL_SaveBMP(SDL_Surface *s, const char *file)
 void
 SDL_ClearError(void)
 {
+}
+SDL_Surface *
+SDL_GetWindowSurface(SDL_Window *w)
+{
+	/* FIXME implement this */
+	USED(w);
+	return nil;
 }
