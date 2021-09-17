@@ -1043,10 +1043,3 @@ void
 SDL_ClearError(void)
 {
 }
-SDL_Surface *
-SDL_GetWindowSurface(SDL_Window *w)
-{
-	/* FIXME implement this */
-	USED(w);
-	return nil;
-}
