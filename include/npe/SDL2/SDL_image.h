@@ -6,9 +6,9 @@
 #define SDL_IMAGE_PATCHLEVEL 6
 
 enum {
-    IMG_INIT_JPG = 1<<0,
-    IMG_INIT_PNG = 1<<1,
-    IMG_INIT_TIF = 1<<2,
+	IMG_INIT_JPG = 1<<0,
+	IMG_INIT_PNG = 1<<1,
+	IMG_INIT_TIF = 1<<2,
 };
 
 int IMG_Init(int flags);

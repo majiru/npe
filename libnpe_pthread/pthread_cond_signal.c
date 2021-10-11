@@ -7,5 +7,5 @@ pthread_cond_signal(pthread_cond_t *const cond)
 	rwakeup(cond);
 	qunlock(cond->l);
 
-    return 0;
+	return 0;
 }

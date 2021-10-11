@@ -3,12 +3,12 @@
 #include <thread.h>
 
 struct pthread_attr_t {
-    unsigned stack_size;
+	unsigned stack_size;
 };
 
 struct pthread_cond_t {
-    Rendez;
-    QLock lock;
+	Rendez;
+	QLock lock;
 };
 
 struct pthread_once_t {
@@ -21,8 +21,8 @@ struct pthread_mutex_t {
 };
 
 struct npe_pthread_t {
-    void *waitchan;
-    void *(*func)(void*);
-    void *arg;
-    int pid;
+	void *waitchan;
+	void *(*func)(void*);
+	void *arg;
+	int pid;
 };

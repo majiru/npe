@@ -12,12 +12,12 @@ enum {
 };
 
 struct SDL_RWops {
-    vlong (*size)(struct SDL_RWops *);
-    vlong (*seek)(struct SDL_RWops *, vlong, int);
-    size_t (*read)(struct SDL_RWops *, void *, size_t, size_t);
-    size_t (*write)(struct SDL_RWops *, const void *, size_t, size_t);
-    int (*close)(struct SDL_RWops *);
-    npe_sdl_rwops *p;
+	vlong (*size)(struct SDL_RWops *);
+	vlong (*seek)(struct SDL_RWops *, vlong, int);
+	size_t (*read)(struct SDL_RWops *, void *, size_t, size_t);
+	size_t (*write)(struct SDL_RWops *, const void *, size_t, size_t);
+	int (*close)(struct SDL_RWops *);
+	npe_sdl_rwops *p;
 };
 
 SDL_RWops *SDL_RWFromFile(const char *, const char *);

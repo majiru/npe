@@ -38,7 +38,7 @@ badmode:
 
 	if((f = open(file, mode|OCEXEC)) >= 0 &&
 	    (o = calloc(1, sizeof(*o)+sizeof(npe_sdl_rwops))) != nil &&
-	    Binit((o->p = (void*)(o+1)), f, mode) == 0){
+		Binit((o->p = (void*)(o+1)), f, mode) == 0){
 		o->size = bsize;
 		o->seek = bseek;
 		o->read = bread;
