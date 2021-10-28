@@ -107,8 +107,8 @@ SDL_PollEvent(SDL_Event *e)
 
 	case Cmouse:
 		memset(e, 0, sizeof(*e));
-		e->motion.x = npe_sdl.m.xy.x - screen->r.min.x;
-		e->motion.y = npe_sdl.m.xy.y - screen->r.min.y;
+		e->motion.x = (npe_sdl.m.xy.x - screen->r.min.x) * npe_sdl.scale;
+		e->motion.y = (npe_sdl.m.xy.y - screen->r.min.y) * npe_sdl.scale;
 		if(!eqpt(npe_sdl.m.xy, npe_sdl.om.xy)){
 			npe_sdl.mredraw = 1;
 			if(npe_sdl.m.buttons == npe_sdl.om.buttons){

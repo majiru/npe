@@ -17,6 +17,7 @@ struct npe_sdl {
 	int mredraw;
 	int fullredraw;
 	int textinput;
+	float scale;
 };
 
 enum {

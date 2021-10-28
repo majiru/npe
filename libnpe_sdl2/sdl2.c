@@ -70,6 +70,7 @@ SDL_Init(int mask)
 		goto err;
 	if(npe_sdl_init_input() != 0)
 		goto err;
+	npe_sdl.scale = 1;
 
 	return 0;
 err:
@@ -629,6 +630,8 @@ SDL_RenderPresent(SDL_Renderer *rend)
 		logiw = physw;
 		logih = physh;
 	}
+
+	npe_sdl.scale = (float)logiw / (float)physw;
 
 	if(!npe_sdl.fullredraw && (npe_sdl.fullredraw = memcmp(backcopy, byteaddr(back, ZP), logiw*logih*4)) == 0 && !npe_sdl.mredraw)
 		return;
