@@ -248,7 +248,8 @@ SDL_CloseAudioDevice(SDL_AudioDeviceID id)
 		close(a->fd);
 	unlock(a);
 
-	recvul(a->wait);
+	if(a->pid >= 0)
+		recvul(a->wait);
 	chanfree(a->wait);
 
 	free(a->buf);
