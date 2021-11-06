@@ -29,5 +29,6 @@ typedef struct DIR DIR;
 DIR *opendir(char *name);
 int closedir(DIR *dirp);
 struct dirent *readdir(DIR *dirp);
+int dirfd(DIR *d);
 
 #endif

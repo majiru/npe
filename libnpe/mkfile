@@ -12,7 +12,9 @@ OFILES=\
 	_main.$O\
 	_npe.$O\
 	closedir.$O\
+	dirfd.$O\
 	exp2.$O\
+	fstatat.$O\
 	fts_children.$O\
 	fts_close.$O\
 	fts_open.$O\
@@ -43,6 +45,7 @@ OFILES=\
 	strerror.$O\
 	strftime.$O\
 	trunc.$O\
+	unlink.$O\
 	usleep.$O\
 
 UPDATE=\
