@@ -89,6 +89,7 @@ enum {
 	SDLK_UNKNOWN = -99999,
 	SDLK_CAPSLOCK,
 	SDLK_KP_ENTER,
+	SDLK_AC_BACK,
 
 	/* FIXME no distinction */
 	KMOD_LSHIFT = 1<<0,
