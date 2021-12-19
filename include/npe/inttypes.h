@@ -5,6 +5,10 @@
 
 #define CHAR_BIT 8
 
-#define PRIi64 "lld"
+#define PRId64 "%lld"
+#define PRIu64 "%llud"
+#define PRIi64 PRId64
+#define PRIx64 "%llx"
+#define PRIdPTR "%p"
 
 #endif
