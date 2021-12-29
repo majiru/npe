@@ -4,6 +4,9 @@
 enum {
 	SDL_KEYDOWN,
 	SDL_KEYUP,
+	SDL_JOYAXISMOTION,
+	SDL_JOYBUTTONDOWN,
+	SDL_JOYBUTTONUP,
 	SDL_MOUSEBUTTONDOWN,
 	SDL_MOUSEBUTTONUP,
 	SDL_MOUSEWHEEL,
@@ -21,9 +24,14 @@ enum {
 	SDL_WINDOWEVENT_RESIZED = SDL_WINDOWEVENT_SIZE_CHANGED, /* FIXME I don't even fucking know... */
 
 	SDL_TEXTINPUTEVENT_TEXT_SIZE = UTFmax,
+
+	SDL_ADDEVENT = 0,
+	SDL_PEEKEVENT,
+	SDL_GETEVENT,
 };
 
 typedef struct SDL_Event SDL_Event;
+typedef int SDL_eventaction;
 
 struct SDL_Event {
 	int type;
@@ -46,6 +54,13 @@ struct SDL_Event {
 		int state;
 	}cbutton;
 	struct {
+		int button;
+	}jbutton;
+	struct {
+		int value;
+		int axis;
+	}jaxis;
+	struct {
 		int x, y;
 	}motion;
 	struct {
@@ -63,5 +78,6 @@ int SDL_EventState(Uint32, int);
 int SDL_PollEvent(SDL_Event *event);
 int SDL_PushEvent(SDL_Event *event);
 int SDL_RegisterEvents(int);
+int SDL_PeepEvents(SDL_Event *events, int numevents, SDL_eventaction action, Uint32 minType, Uint32 maxType);
 
 #endif

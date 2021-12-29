@@ -44,6 +44,7 @@ typedef struct SDL_Palette SDL_Palette;
 #include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_scancode.h>
 #include <SDL2/SDL_audio.h>
+#include <SDL2/SDL_joystick.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_thread.h>
 #include <SDL2/SDL_rwops.h>

@@ -1046,3 +1046,26 @@ void
 SDL_ClearError(void)
 {
 }
+
+int
+SDL_PeepEvents(SDL_Event *events, int numevents, SDL_eventaction action, Uint32 minType, Uint32 maxType)
+{
+	/* FIXME implement */
+	USED(events, numevents, action, minType, maxType);
+	return 0;
+}
+
+int
+SDL_NumJoysticks(void)
+{
+	/* FIXME implement */
+	return 0;
+}
+
+SDL_Joystick *
+SDL_JoystickOpen(int n)
+{
+	/* FIXME implement */
+	USED(n);
+	return nil;
+}
