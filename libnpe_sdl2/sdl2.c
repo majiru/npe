@@ -1069,3 +1069,8 @@ SDL_JoystickOpen(int n)
 	USED(n);
 	return nil;
 }
+
+void
+SDL_SetMainReady(void)
+{
+}
