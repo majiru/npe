@@ -1,6 +1,10 @@
 #ifndef _limits_h_
 #define _limits_h_
 
+#ifndef CHAR_BIT
+#define CHAR_BIT 8
+#endif
+
 #ifndef CHAR_MAX
 #define CHAR_MAX 0x7f
 #endif
