@@ -24,6 +24,10 @@ static SDL_PixelFormat argb8888 = {
 	.format = SDL_PIXELFORMAT_ARGB8888,
 };
 
+static SDL_PixelFormat xrgb8888 = {
+	.format = SDL_PIXELFORMAT_XRGB8888,
+};
+
 static SDL_Window onewin;
 static SDL_Renderer oneren;
 static Memimage *back;
@@ -180,13 +184,13 @@ SDL_CreateTexture(SDL_Renderer *, Uint32 format, int, int w, int h)
 {
 	SDL_Texture *t;
 
-	if(format != SDL_PIXELFORMAT_ARGB8888){
-		werrstr("SDL_CreateTexture: only SDL_PIXELFORMAT_ARGB8888 is supported");
+	if(format != SDL_PIXELFORMAT_ARGB8888 && format != SDL_PIXELFORMAT_XRGB8888){
+		werrstr("SDL_CreateTexture: only SDL_PIXELFORMAT_*RGB8888 is supported");
 		goto err;
 	}
 	if((t = malloc(sizeof(*t))) == nil)
 		goto err;
-	if((t->m = allocmemimage(Rect(0, 0, w, h), ARGB32)) == nil){
+	if((t->m = allocmemimage(Rect(0, 0, w, h), format == SDL_PIXELFORMAT_ARGB8888 ? ARGB32 : XRGB32)) == nil){
 		free(t);
 		goto err;
 	}
@@ -346,6 +350,8 @@ SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 
 	if(fmt == SDL_PIXELFORMAT_ARGB8888)
 		f = &argb8888;
+	else if(fmt == SDL_PIXELFORMAT_XRGB8888)
+		f = &xrgb8888;
 	else{
 		werrstr("SDL_CreateRGBSurfaceWithFormat: FIXME format %8ux not implemented", fmt);
 		return nil;
@@ -692,8 +698,8 @@ SDL_RenderReadPixels(SDL_Renderer *rend, SDL_Rect *rect, Uint32 fmt, void *pixel
 
 	USED(pitch); /* FIXME pitch & fmt */
 
-	if(fmt != SDL_PIXELFORMAT_ARGB8888){
-		werrstr("SDL_RenderReadPixels: FIXME non-argb8888");
+	if(fmt != SDL_PIXELFORMAT_ARGB8888 && fmt != SDL_PIXELFORMAT_XRGB8888){
+		werrstr("SDL_RenderReadPixels: FIXME non-*rgb8888");
 		return -1;
 	}
 
