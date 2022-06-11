@@ -12,6 +12,11 @@
 typedef u8int Uint8;
 typedef u16int Uint16;
 typedef u32int Uint32;
+typedef u64int Uint64;
+typedef s8int Sint8;
+typedef s16int Sint16;
+typedef s32int Sint32;
+typedef s64int Sint64;
 typedef enum {SDL_FALSE, SDL_TRUE} SDL_bool;
 
 typedef struct SDL_Window SDL_Window;
@@ -55,8 +60,8 @@ SDL_bool SDL_HasSSE2(void);
 int SDL_Init(int);
 SDL_Keymod SDL_GetModState(void);
 int SDL_ShowCursor(int toggle);
-u64int SDL_GetPerformanceFrequency(void);
-u64int SDL_GetPerformanceCounter(void);
+Uint64 SDL_GetPerformanceFrequency(void);
+Uint64 SDL_GetPerformanceCounter(void);
 char *SDL_GetError(void);
 char *SDL_GetClipboardText(void);
 int SDL_SetClipboardText(char *);

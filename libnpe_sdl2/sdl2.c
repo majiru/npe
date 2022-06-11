@@ -94,13 +94,13 @@ SDL_ShowCursor(int toggle)
 	return showcursor;
 }
 
-u64int
+Uint64
 SDL_GetPerformanceFrequency(void)
 {
 	return _tos->cyclefreq;
 }
 
-u64int
+Uint64
 SDL_GetPerformanceCounter(void)
 {
 	u64int x;
