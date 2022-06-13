@@ -16,6 +16,7 @@ enum {
 static int kmod;
 static Rune rune;
 static Keyboardctl kctl;
+static int quitreq;
 
 static Alt salt[Numchan+1] = {
 	[Ckey] = { nil, &rune, CHANRCV },
@@ -73,6 +74,12 @@ SDL_PushEvent(SDL_Event *event)
 	return -1;
 }
 
+int
+SDL_QuitRequested(void)
+{
+	return quitreq;
+}
+
 #define ISTEXT(r) ((r) >= 0x20 && ((r) < KF || (r) >= KF+0x1000))
 
 int
@@ -95,6 +102,7 @@ SDL_PollEvent(SDL_Event *e)
 			return 1;
 		}else if((npe_sdl.hints & Altf4noclose) == 0 && (kmod & KMOD_LALT) != 0 && rune == (KF|4)){
 			e->type = SDL_QUIT;
+			quitreq = 1;
 			return 1;
 		}else{
 			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
