@@ -33,6 +33,7 @@ typedef struct SDL_DisplayMode SDL_DisplayMode;
 typedef int SDL_SystemCursor;
 typedef union SDL_Color SDL_Color;
 typedef struct SDL_Palette SDL_Palette;
+typedef struct SDL_RendererInfo SDL_RendererInfo;
 
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_Renderer
@@ -59,6 +60,11 @@ void SDL_StopTextInput(void);
 SDL_bool SDL_HasSSE(void);
 SDL_bool SDL_HasSSE2(void);
 int SDL_Init(int);
+int SDL_InitSubSystem(int);
+int SDL_QuitSubSystem(int);
+int SDL_SetRelativeMouseMode(SDL_bool enabled);
+int SDL_GetRelativeMouseMode(void);
+void SDL_SetWindowIcon(SDL_Window*,SDL_Surface*);
 SDL_Keymod SDL_GetModState(void);
 int SDL_ShowCursor(int toggle);
 Uint64 SDL_GetPerformanceFrequency(void);
@@ -136,6 +142,7 @@ int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 void SDL_ShowWindow(SDL_Window *w);
 int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
+int SDL_GetNumVideoDisplays(void);
  
 enum {
 	SDL_QUERY = -1,
@@ -177,6 +184,7 @@ enum {
 	SDL_TEXTUREACCESS_STATIC = 0,
 	SDL_RENDERER_ACCELERATED = 0,
 	SDL_RENDERER_PRESENTVSYNC = 0,
+	SDL_INIT_NOPARACHUTE = 0,
 
 	/* FIXME steal from rio and add missing? */
 	SDL_SYSTEM_CURSOR_ARROW = 0,
@@ -201,9 +209,14 @@ enum {
 	SDL_BUTTON_LMASK = 1<<SDL_BUTTON_LEFT,
 	SDL_BUTTON_MMASK = 1<<SDL_BUTTON_MIDDLE,
 	SDL_BUTTON_RMASK = 1<<SDL_BUTTON_RIGHT,
+
+	KMOD_NONE = 0,
 };
 
+
 #define SDL_BUTTON(x) (1<<(x))
+
+#define SDL_MUSTLOCK(surface) (SDL_FALSE)
 
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_HINT_RENDER_SCALE_QUALITY"
 #define SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4 "SDL_WINDOWS_NO_CLOSE_ON_ALT_F4"
@@ -250,6 +263,11 @@ struct SDL_Palette {
 struct SDL_PixelFormat {
 	SDL_Palette *palette;
 	int format;
+};
+
+struct SDL_RendererInfo {
+	int max_texture_width;
+	int max_texture_height;
 };
 
 #endif

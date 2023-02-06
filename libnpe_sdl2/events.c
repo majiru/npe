@@ -47,6 +47,13 @@ npe_sdl_init_input(void)
 	return 0;
 }
 
+Uint32
+SDL_GetWindowID(SDL_Window *win)
+{
+	USED(win);
+	return 1;
+}
+
 SDL_Keymod
 SDL_GetModState(void)
 {
@@ -78,6 +85,12 @@ int
 SDL_QuitRequested(void)
 {
 	return quitreq;
+}
+
+void
+SDL_PumpEvents(void)
+{
+	/* FIXME does it matter? */
 }
 
 #define ISTEXT(r) ((r) >= 0x20 && ((r) < KF || (r) >= KF+0x1000))
@@ -163,6 +176,7 @@ SDL_PollEvent(SDL_Event *e)
 		}
 		e->type = SDL_WINDOWEVENT;
 		e->window.event = SDL_WINDOWEVENT_EXPOSED;
+		e->window.windowID = 1; //TODO more then one?
 		return 1;
 	}
 

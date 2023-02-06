@@ -90,6 +90,7 @@ enum {
 	SDLK_CAPSLOCK,
 	SDLK_KP_ENTER,
 	SDLK_AC_BACK,
+	SDLK_PAUSE,
 
 	/* FIXME no distinction */
 	KMOD_LSHIFT = 1<<0,

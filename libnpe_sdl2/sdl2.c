@@ -55,6 +55,27 @@ static Cursor nocursor = {
 	},
 };
 
+int
+SDL_InitSubSystem(int mask)
+{
+	/* FIXME implement */
+	USED(mask);
+	return 0;
+}
+
+int
+SDL_QuitSubSystem(int mask)
+{
+	/* FIXME implement */
+	USED(mask);
+	return 0;
+}
+
+void
+SDL_SetWindowIcon(SDL_Window *w, SDL_Surface *icon)
+{
+	USED(w); USED(icon);
+}
 
 int
 SDL_Init(int mask)
@@ -831,6 +852,13 @@ SDL_SetWindowTitle(SDL_Window *, char *title)
 	}
 }
 
+int
+SDL_GetNumVideoDisplays(void)
+{
+	/* FIXME implement multihead for plan9 */
+	return 1;
+}
+
 void
 SDL_DestroyTexture(SDL_Texture *t)
 {
@@ -1077,6 +1105,93 @@ SDL_JoystickOpen(int n)
 }
 
 void
+SDL_JoystickClose(SDL_Joystick *js)
+{
+	USED(js);
+}
+
+int
+SDL_JoystickNumAxes(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumButtons(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumHats(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumBalls(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickEventState(int state)
+{
+	USED(state);
+	return 0;
+}
+
+void
+SDL_JoystickUpdate(void)
+{
+}
+
+char*
+SDL_JoystickName(SDL_Joystick *js)
+{
+	USED(js);
+	return nil;
+}
+
+Sint16
+SDL_JoystickGetAxis(SDL_Joystick *js, int axis)
+{
+	USED(js); USED(axis);
+	return 0;
+}
+
+Uint8
+SDL_JoystickGetHat(SDL_Joystick *js, int hat)
+{
+	USED(js); USED(hat);
+	return 0;
+}
+
+Uint8
+SDL_JoystickGetButton(SDL_Joystick *js, int button)
+{
+	USED(js); USED(button);
+	return 0;
+}
+
+int
+SDL_SetRelativeMouseMode(SDL_bool enabled)
+{
+	/* FIXME implement mouse grab */
+	return -1;
+}
+
+void
 SDL_SetMainReady(void)
 {
+}
+
+int
+SDL_GetRelativeMouseMode(void)
+{
+	return SDL_FALSE;
 }
