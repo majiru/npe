@@ -54,6 +54,12 @@ badmode:
 	return nil;
 }
 
+SDL_RWops*
+SDL_RWFromMem(void *mem, int size)
+{
+	return nil;
+}
+
 size_t
 SDL_RWread(SDL_RWops *o, void *b, size_t sz, size_t n)
 {

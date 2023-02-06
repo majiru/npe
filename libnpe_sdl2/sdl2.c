@@ -386,6 +386,35 @@ SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 	return s;
 }
 
+int
+SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color)
+{
+	USED(dst);
+	USED(rect);
+	USED(color);
+	return -1;
+}
+
+int
+SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors)
+{
+	USED(palette);
+	USED(colors);
+	USED(firstcolor);
+	USED(ncolors);
+	return -1;
+}
+
+int
+SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect)
+{
+	USED(src);
+	USED(srcrect);
+	USED(dst);
+	USED(dstrect);
+	return -1;
+}
+
 void
 SDL_FreeSurface(SDL_Surface *surface)
 {
@@ -841,6 +870,21 @@ SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode)
 	return SDL_GetDesktopDisplayMode(displayIndex, mode);
 }
 
+int
+SDL_GetNumDisplayModes(int displayIndex)
+{
+	if(displayIndex != 0)
+		return -1;
+	return 1;
+}
+
+int
+SDL_GetDisplayMode(int displayIndex, int modeIndex, SDL_DisplayMode *mode)
+{
+	USED(modeIndex);
+	return SDL_GetDesktopDisplayMode(displayIndex, mode);
+}
+
 void
 SDL_SetWindowTitle(SDL_Window *, char *title)
 {
@@ -1194,4 +1238,40 @@ int
 SDL_GetRelativeMouseMode(void)
 {
 	return SDL_FALSE;
+}
+
+SDL_mutex*
+SDL_CreateMutex(void)
+{
+	SDL_mutex *m;
+
+	m = mallocz(sizeof *m, 1);
+	return m;
+}
+
+void
+SDL_DestroyMutex(SDL_mutex *m)
+{
+	free(m);
+}
+
+int
+SDL_LockMutex(SDL_mutex *m)
+{
+	lock(&m->l);
+	return 0;
+}
+
+int
+SDL_UnlockMutex(SDL_mutex *m)
+{
+	unlock(&m->l);
+	return 0;
+}
+
+void
+SDL_SetModState(SDL_Keymod modstate)
+{
+	/* FIXME: do we care? */
+	USED(modstate);
 }

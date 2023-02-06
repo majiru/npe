@@ -34,6 +34,7 @@ typedef int SDL_SystemCursor;
 typedef union SDL_Color SDL_Color;
 typedef struct SDL_Palette SDL_Palette;
 typedef struct SDL_RendererInfo SDL_RendererInfo;
+typedef struct SDL_mutex SDL_mutex;
 
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_Renderer
@@ -140,9 +141,20 @@ char *SDL_GetBasePath(void);
 char *SDL_GetPrefPath(char *org, char *app);
 int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
+int SDL_GetNumDisplayModes(int displayIndex);
 void SDL_ShowWindow(SDL_Window *w);
 int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
 int SDL_GetNumVideoDisplays(void);
+void SDL_SetModState(SDL_Keymod modstate);
+SDL_mutex* SDL_CreateMutex(void);
+void SDL_DestroyMutex(SDL_mutex*);
+int SDL_LockMutex(SDL_mutex*);
+int SDL_UnlockMutex(SDL_mutex*);
+#define SDL_mutexV(x) SDL_UnlockMutex(x)
+#define SDL_mutexP(x) SDL_LockMutex(x)
+int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
+int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
+int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
  
 enum {
 	SDL_QUERY = -1,
@@ -268,6 +280,10 @@ struct SDL_PixelFormat {
 struct SDL_RendererInfo {
 	int max_texture_width;
 	int max_texture_height;
+};
+
+struct SDL_mutex {
+	Lock l;
 };
 
 #endif
