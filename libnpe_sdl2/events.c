@@ -340,11 +340,10 @@ kbdproc(void *)
 						kmod &= ~KMOD_LSHIFT;
 					else if(r == Kctl)
 						kmod &= ~KMOD_LCTRL;
-					else{
-						t = Rup;
-						send(salt[Ckey].c, &r);
-						send(salt[Ckeytype].c, &t);
-					}
+
+					t = Rup;
+					send(salt[Ckey].c, &r);
+					send(salt[Ckeytype].c, &t);
 				}
 			}
 			break;
