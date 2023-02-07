@@ -127,6 +127,8 @@ SDL_PollEvent(SDL_Event *e)
 		break;
 
 	case Cmouse:
+		if(screen == nil)
+			break;
 		memset(e, 0, sizeof(*e));
 		e->motion.x = (npe_sdl.m.xy.x - screen->r.min.x) * npe_sdl.scale;
 		e->motion.y = (npe_sdl.m.xy.y - screen->r.min.y) * npe_sdl.scale;

@@ -334,7 +334,22 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 		werrstr("SDL_CreateRGBSurface: memory");
 		return nil;
 	}
-	s->format = &argb8888;
+	s->format = calloc(1, sizeof(SDL_PixelFormat));
+	switch(bpp){
+	case 32:
+		s->format->format = SDL_PIXELFORMAT_ARGB8888;
+		break;
+	case 8:
+		s->format->format = SDL_PIXELFORMAT_INDEX8;
+		s->format->palette = calloc(1, sizeof(SDL_Palette));
+		s->format->palette->ncolors = 256;
+		s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256);
+		break;
+	default:
+		werrstr("non supported bpp");
+		return nil;
+	}
+	
 	s->w = w;
 	s->h = h;
 	s->pitch = w*bpp/8;
@@ -342,6 +357,7 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 	s->clip_rect.y = 0;
 	s->clip_rect.w = w;
 	s->clip_rect.h = h;
+	s->n = n;
 
 	return s;
 }
@@ -389,30 +405,106 @@ SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 int
 SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color)
 {
-	USED(dst);
+	Uint32 *p;
+	int i;
 	USED(rect);
-	USED(color);
-	return -1;
+
+	switch(dst->format->format){
+	case SDL_PIXELFORMAT_XRGB8888:
+	case SDL_PIXELFORMAT_ARGB8888:
+		p = (Uint32*)dst->pixels;
+		for(i = 0; i < dst->n / sizeof(*p); i++)
+			p[i] = color;
+		break;
+	case SDL_PIXELFORMAT_INDEX8:
+		for(i = 0; i < dst->n; i++)
+			dst->pixels[i] = color;
+		break;
+	}
+
+	return 0;
 }
 
 int
 SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors)
 {
-	USED(palette);
-	USED(colors);
-	USED(firstcolor);
-	USED(ncolors);
-	return -1;
+	int i;
+
+	assert(palette->ncolors >= firstcolor + ncolors);
+	for(i = firstcolor; i < firstcolor + ncolors; i++)
+		palette->colors[i] = colors[i - firstcolor];
+	return 0;
 }
 
 int
 SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect)
 {
-	USED(src);
-	USED(srcrect);
-	USED(dst);
-	USED(dstrect);
-	return -1;
+	Rectangle r, r2;
+	Memimage *i, *i2;
+	SDL_Color *c;
+	Uint8 *buf, *to, *buf2;
+	int j;
+
+	r = srcrect == nil ? Rect(0, 0, src->w, src->h) : Rect(srcrect->x, srcrect->y, srcrect->x+srcrect->w, srcrect->y+srcrect->h);
+	r2 = dstrect == nil ? Rect(0, 0, dst->w, dst->h) : Rect(dstrect->x, dstrect->y, dstrect->x+dstrect->w, dstrect->y+dstrect->h);
+
+	switch(src->format->format){
+	case SDL_PIXELFORMAT_ARGB8888:
+		i = allocmemimage(r, ARGB32);
+		loadmemimage(i, r, src->pixels, src->n);
+		break;
+	case SDL_PIXELFORMAT_XRGB8888:
+		i = allocmemimage(r, XRGB32);
+		loadmemimage(i, r, src->pixels, src->n);
+		break;
+	case SDL_PIXELFORMAT_INDEX8:
+		i = allocmemimage(r, ARGB32);
+		to = buf = malloc(src->n * 4);
+		for(j = 0; j < src->n; j++){
+			c = src->format->palette->colors + src->pixels[j];
+			*to++ = c->b;
+			*to++ = c->g;
+			*to++ = c->r;
+			*to++ = c->a;
+		}
+		loadmemimage(i, r, buf, src->n * 4);
+		break;
+	}
+
+	switch(dst->format->format){
+	case SDL_PIXELFORMAT_ARGB8888:
+		i2 = allocmemimage(r2, ARGB32);
+		loadmemimage(i2, r2, dst->pixels, dst->n);
+		break;
+	case SDL_PIXELFORMAT_XRGB8888:
+		i2 = allocmemimage(r2, XRGB32);
+		loadmemimage(i2, r2, dst->pixels, dst->n);
+		break;
+	case SDL_PIXELFORMAT_INDEX8:
+		i2 = allocmemimage(r2, ARGB32);
+		to = buf2 = malloc(dst->n * 4);
+		for(j = 0; j < dst->n; j++){
+			c = dst->format->palette->colors + dst->pixels[j];
+			*to++ = c->b;
+			*to++ = c->g;
+			*to++ = c->r;
+			*to++ = c->a;
+		}
+		loadmemimage(i2, r2, buf2, dst->n * 4);
+		break;
+	}
+
+	memimagedraw(i2, r2, i, ZP, nil, ZP, S);
+
+	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
+	unloadmemimage(i2, r2, dst->pixels, dst->n);
+	freememimage(i);
+	freememimage(i2);
+	if(src->format->format == SDL_PIXELFORMAT_INDEX8)
+		free(buf);
+	if(dst->format->format == SDL_PIXELFORMAT_INDEX8)
+		free(buf2);
+	return 0;
 }
 
 void
@@ -725,6 +817,8 @@ SDL_RenderPresent(SDL_Renderer *rend)
 			replclipr(screen, 0, clipr);
 		}
 	}
+	if(screen == nil)
+		return;
 	draw(screen, screen->r, front, nil, ZP);
 	if(cursor != nil && showcursor)
 		draw(screen, r, cursor->i, cursor->m, ZP);
@@ -1226,7 +1320,7 @@ int
 SDL_SetRelativeMouseMode(SDL_bool enabled)
 {
 	/* FIXME implement mouse grab */
-	return -1;
+	return 0;
 }
 
 void

@@ -188,6 +188,7 @@ enum {
 
 	SDL_PIXELFORMAT_ARGB8888 = 0x30128888,
 	SDL_PIXELFORMAT_XRGB8888 = 0x16161804,
+	SDL_PIXELFORMAT_INDEX8 = 1,
 	SDL_PIXELFORMAT_RGB24 = 0x17101803,
 	SDL_PIXELFORMAT_RGB888 = SDL_PIXELFORMAT_XRGB8888,
 
@@ -251,6 +252,7 @@ struct SDL_Surface {
 	int keyset;
 	int w, h;
 	int pitch;
+	int n;
 	uchar pixels[];
 };
 
