@@ -122,6 +122,7 @@ SDL_PollEvent(SDL_Event *e)
 			e->key.repeat = t == Rrepeat;
 			e->key.keysym.scancode = rune2scancode(rune);
 			e->key.keysym.sym = rune;
+			e->key.state = e->type;
 			return 1;
 		}
 		break;
