@@ -135,6 +135,12 @@ SDL_PollEvent(SDL_Event *e)
 		if(screen == nil)
 			break;
 
+		if(eqpt(npe_sdl.m.xy, Pt(-1, -1))){
+			npe_sdl.m.xy = npe_sdl.center;
+			npe_sdl.om.xy = npe_sdl.center;
+			return 0; /* swallow */
+		}
+
 		memset(e, 0, sizeof(*e));
 		e->motion.x = (npe_sdl.m.xy.x - screen->r.min.x) * npe_sdl.scale;
 		e->motion.y = (npe_sdl.m.xy.y - screen->r.min.y) * npe_sdl.scale;
@@ -180,11 +186,8 @@ SDL_PollEvent(SDL_Event *e)
 	case Cresize:
 		memset(e, 0, sizeof(*e));
 		npe_sdl.fullredraw = 1;
-		if(getwindow(display, Refnone) < 0){
-			fprint(2, "%r\n");
-			/* FIXME do something here? */
-			//threadexitsall(nil);
-		}
+		while(getwindow(display, Refnone) != 1)
+			;
 		e->type = SDL_WINDOWEVENT;
 		e->window.event = SDL_WINDOWEVENT_EXPOSED;
 		e->window.windowID = 1; //TODO more then one?
@@ -371,9 +374,7 @@ mouseproc(void *)
 		if(npe_sdl.mgrab == SDL_TRUE){
 			if(!ptinrect(m.xy, npe_sdl.grabout)){
 				moveto(npe_sdl.mctl, npe_sdl.center);
-				npe_sdl.m.xy = npe_sdl.center;
-				npe_sdl.om.xy = npe_sdl.center;
-				continue; /* swallow */
+				m.xy = Pt(-1,-1);
 			}
 		}
 		send(salt[Cmouse].c, &m);

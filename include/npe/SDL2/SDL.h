@@ -258,7 +258,8 @@ struct SDL_Surface {
 	int w, h;
 	int pitch;
 	int n;
-	uchar pixels[];
+	void *i;
+	uchar *pixels;
 };
 
 struct SDL_DisplayMode {

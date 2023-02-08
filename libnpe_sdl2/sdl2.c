@@ -332,24 +332,28 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 {
 	SDL_Surface *s;
 	int n;
+	Memimage *i;
 
 	USED(flags, rm, gm, bm, am); /* FIXME flags & masks */
 
 	n = w*h*bpp/8;
-	if((s = calloc(1, sizeof(*s)+n)) == nil){
+	if((s = calloc(1, sizeof(*s))) == nil){
 		werrstr("SDL_CreateRGBSurface: memory");
 		return nil;
 	}
+	s->i = i = allocmemimage(Rect(0,0,w,h), ARGB32);
 	s->format = calloc(1, sizeof(SDL_PixelFormat));
 	switch(bpp){
 	case 32:
 		s->format->format = SDL_PIXELFORMAT_ARGB8888;
+		s->pixels = i->data->bdata;
 		break;
 	case 8:
 		s->format->format = SDL_PIXELFORMAT_INDEX8;
 		s->format->palette = calloc(1, sizeof(SDL_Palette));
 		s->format->palette->ncolors = 256;
 		s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256);
+		s->pixels = calloc(1, n);
 		break;
 	default:
 		werrstr("non supported bpp");
@@ -456,16 +460,10 @@ SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL
 
 	switch(src->format->format){
 	case SDL_PIXELFORMAT_ARGB8888:
-		i = allocmemimage(r, ARGB32);
-		loadmemimage(i, r, src->pixels, src->n);
-		break;
 	case SDL_PIXELFORMAT_XRGB8888:
-		i = allocmemimage(r, XRGB32);
-		loadmemimage(i, r, src->pixels, src->n);
 		break;
 	case SDL_PIXELFORMAT_INDEX8:
-		i = allocmemimage(r, ARGB32);
-		to = buf = malloc(src->n * 4);
+		to = ((Memimage*)src->i)->data->bdata;
 		for(j = 0; j < src->n; j++){
 			c = src->format->palette->colors + src->pixels[j];
 			*to++ = c->b;
@@ -473,21 +471,14 @@ SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL
 			*to++ = c->r;
 			*to++ = c->a;
 		}
-		loadmemimage(i, r, buf, src->n * 4);
 		break;
 	}
 
 	switch(dst->format->format){
 	case SDL_PIXELFORMAT_ARGB8888:
-		i2 = allocmemimage(r2, ARGB32);
-		loadmemimage(i2, r2, dst->pixels, dst->n);
-		break;
 	case SDL_PIXELFORMAT_XRGB8888:
-		i2 = allocmemimage(r2, XRGB32);
-		loadmemimage(i2, r2, dst->pixels, dst->n);
 		break;
 	case SDL_PIXELFORMAT_INDEX8:
-		i2 = allocmemimage(r2, ARGB32);
 		to = buf2 = malloc(dst->n * 4);
 		for(j = 0; j < dst->n; j++){
 			c = dst->format->palette->colors + dst->pixels[j];
@@ -496,20 +487,12 @@ SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL
 			*to++ = c->r;
 			*to++ = c->a;
 		}
-		loadmemimage(i2, r2, buf2, dst->n * 4);
 		break;
 	}
 
-	memimagedraw(i2, r2, i, ZP, nil, ZP, S);
+	memimagedraw(dst->i, r2, src->i, ZP, nil, ZP, S);
 
 	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
-	unloadmemimage(i2, r2, dst->pixels, dst->n);
-	freememimage(i);
-	freememimage(i2);
-	if(src->format->format == SDL_PIXELFORMAT_INDEX8)
-		free(buf);
-	if(dst->format->format == SDL_PIXELFORMAT_INDEX8)
-		free(buf2);
 	return 0;
 }
 
@@ -823,8 +806,8 @@ SDL_RenderPresent(SDL_Renderer *rend)
 			replclipr(screen, 0, clipr);
 		}
 	}
-	if(screen == nil)
-		return;
+	while(screen == nil && getwindow(display, Refnone) != 1)
+		/* drawterm window change lag */;
 	draw(screen, screen->r, front, nil, ZP);
 	if(cursor != nil && showcursor)
 		draw(screen, r, cursor->i, cursor->m, ZP);
@@ -905,7 +888,8 @@ SDL_SetWindowSize(SDL_Window *, int w, int h)
 			n = fprint(f, "resize -dx %d -dy %d", w+Borderwidth*2, h+Borderwidth*2);
 			close(f);
 			if(n > 0){
-				getwindow(display, Refnone);
+				while(getwindow(display, Refnone) != 1)
+					;
 				npe_sdl.fullredraw = 1;
 			}
 		}
@@ -944,7 +928,8 @@ SDL_SetWindowPosition(SDL_Window *, int x, int y)
 		n = fprint(f, "move -minx %d -miny %d", x, y);
 		close(f);
 		if(n > 0){
-			getwindow(display, Refnone);
+			while(getwindow(display, Refnone) != 1)
+				;
 			npe_sdl.fullredraw = 1;
 			npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
 			npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
@@ -984,6 +969,8 @@ int
 SDL_GetDisplayMode(int displayIndex, int modeIndex, SDL_DisplayMode *mode)
 {
 	USED(modeIndex);
+	physw = 1280;
+	physh = 960;
 	return SDL_GetDesktopDisplayMode(displayIndex, mode);
 }
 
@@ -1327,13 +1314,15 @@ SDL_JoystickGetButton(SDL_Joystick *js, int button)
 int
 SDL_SetRelativeMouseMode(SDL_bool enabled)
 {
-	npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
-	npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
+	if(screen){
+		npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
+		npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
+		if(enabled)
+			SDL_ShowCursor(0);
+		else
+			SDL_ShowCursor(1);
+	}
 	npe_sdl.mgrab = enabled;
-	if(enabled)
-		SDL_ShowCursor(0);
-	else
-		SDL_ShowCursor(1);
 	return 0;
 }
 
