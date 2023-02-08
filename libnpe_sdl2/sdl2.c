@@ -77,6 +77,12 @@ SDL_SetWindowIcon(SDL_Window *w, SDL_Surface *icon)
 	USED(w); USED(icon);
 }
 
+void
+SDL_SetWindowBordered(SDL_Window *w, SDL_bool flag)
+{
+	USED(w); USED(flag);
+}
+
 int
 SDL_Init(int mask)
 {
@@ -940,6 +946,8 @@ SDL_SetWindowPosition(SDL_Window *, int x, int y)
 		if(n > 0){
 			getwindow(display, Refnone);
 			npe_sdl.fullredraw = 1;
+			npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
+			npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
 		}
 	}
 }
@@ -1319,7 +1327,13 @@ SDL_JoystickGetButton(SDL_Joystick *js, int button)
 int
 SDL_SetRelativeMouseMode(SDL_bool enabled)
 {
-	/* FIXME implement mouse grab */
+	npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
+	npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
+	npe_sdl.mgrab = enabled;
+	if(enabled)
+		SDL_ShowCursor(0);
+	else
+		SDL_ShowCursor(1);
 	return 0;
 }
 
@@ -1331,7 +1345,7 @@ SDL_SetMainReady(void)
 int
 SDL_GetRelativeMouseMode(void)
 {
-	return SDL_FALSE;
+	return npe_sdl.mgrab;
 }
 
 SDL_mutex*

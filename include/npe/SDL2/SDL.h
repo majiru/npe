@@ -66,6 +66,7 @@ int SDL_QuitSubSystem(int);
 int SDL_SetRelativeMouseMode(SDL_bool enabled);
 int SDL_GetRelativeMouseMode(void);
 void SDL_SetWindowIcon(SDL_Window*,SDL_Surface*);
+void SDL_SetWindowBordered(SDL_Window*,SDL_bool);
 SDL_Keymod SDL_GetModState(void);
 int SDL_ShowCursor(int toggle);
 Uint64 SDL_GetPerformanceFrequency(void);
@@ -155,6 +156,7 @@ int SDL_UnlockMutex(SDL_mutex*);
 int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
 int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
 int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
+int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
  
 enum {
 	SDL_QUERY = -1,
@@ -177,7 +179,7 @@ enum {
 	SDL_INIT_TIMER = 1<<0,
 	SDL_INIT_AUDIO = 1<<1,
 	SDL_INIT_VIDEO = 1<<2,
-	SDL_INIT_JOYSTICK = 1<<3,
+	SDL_INIT_JOYSTICK = 0,
 
 	SDL_BLENDMODE_NONE = 0,
 	SDL_BLENDMODE_BLEND,
@@ -195,9 +197,12 @@ enum {
 	/* shit no one cares about */
 	SDL_TEXTUREACCESS_STREAMING = 0,
 	SDL_TEXTUREACCESS_STATIC = 0,
+	SDL_TEXTUREACCESS_TARGET = 0,
 	SDL_RENDERER_ACCELERATED = 0,
 	SDL_RENDERER_PRESENTVSYNC = 0,
 	SDL_INIT_NOPARACHUTE = 0,
+	SDL_RENDERER_SOFTWARE = 0,
+	SDL_SWSURFACE = 0,
 
 	/* FIXME steal from rio and add missing? */
 	SDL_SYSTEM_CURSOR_ARROW = 0,
