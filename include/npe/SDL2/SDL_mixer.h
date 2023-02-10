@@ -13,6 +13,9 @@ typedef struct Mix_Chunk {
 
 typedef struct Mix_Music {
 	int type;
+	int loops;
+	int fd;
+	char *loc;
 } Mix_Music;
 
 typedef void (*Mix_EffectFunc_t)(int chan, void *stream, int len, void *udata);
