@@ -225,7 +225,6 @@ memread(struct SDL_RWops *o, void *b, size_t sz, size_t n)
 	uchar *p, *dot;
 	uchar *end;
 	size_t i;
-	vlong x;
 
 	buf = (Membuf*)o->p;
 	end = buf->memdata + buf->memn;
@@ -274,5 +273,6 @@ memsize(struct SDL_RWops *o)
 static int
 memclose(struct SDL_RWops *o)
 {
+	free(o);
 	return 0;
 }

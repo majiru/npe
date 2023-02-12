@@ -450,9 +450,8 @@ int
 SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect)
 {
 	Rectangle r, r2;
-	Memimage *i, *i2;
 	SDL_Color *c;
-	Uint8 *buf, *to, *buf2;
+	Uint8 *to;
 	int j;
 
 	r = srcrect == nil ? Rect(0, 0, src->w, src->h) : Rect(srcrect->x, srcrect->y, srcrect->x+srcrect->w, srcrect->y+srcrect->h);
@@ -474,25 +473,9 @@ SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL
 		break;
 	}
 
-	switch(dst->format->format){
-	case SDL_PIXELFORMAT_ARGB8888:
-	case SDL_PIXELFORMAT_XRGB8888:
-		break;
-	case SDL_PIXELFORMAT_INDEX8:
-		to = buf2 = malloc(dst->n * 4);
-		for(j = 0; j < dst->n; j++){
-			c = dst->format->palette->colors + dst->pixels[j];
-			*to++ = c->b;
-			*to++ = c->g;
-			*to++ = c->r;
-			*to++ = c->a;
-		}
-		break;
-	}
-
-	memimagedraw(dst->i, r2, src->i, ZP, nil, ZP, S);
-
+	/* FIXME */
 	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
+	memimagedraw(dst->i, r2, src->i, ZP, nil, ZP, S);
 	return 0;
 }
 
