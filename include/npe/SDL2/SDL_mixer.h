@@ -40,6 +40,7 @@ int Mix_PausedMusic(void);
 int Mix_HaltMusic(void);
 int Mix_PlayMusic(Mix_Music *music, int loops);
 Mix_Music* Mix_LoadMUS_RW(SDL_RWops *src, int freesrc);
+Mix_Music* Mix_LoadMUS(char *filename);
 
 enum {
 	MIX_INIT_MID = 1,
