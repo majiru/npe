@@ -273,6 +273,5 @@ memsize(struct SDL_RWops *o)
 static int
 memclose(struct SDL_RWops *o)
 {
-	free(o);
 	return 0;
 }
