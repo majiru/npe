@@ -197,6 +197,18 @@ SDL_PollEvent(SDL_Event *e)
 	return 0;
 }
 
+int
+SDL_WaitEvent(SDL_Event *e)
+{
+	int r;
+
+	salt[Numchan].op = CHANEND;
+	r = SDL_PollEvent(e);
+	salt[Numchan].op = CHANNOBLK;
+
+	return r;
+}
+
 static int
 rune2scancode(Rune r)
 {

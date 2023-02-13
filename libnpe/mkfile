@@ -37,6 +37,7 @@ OFILES=\
 	mktime.$O\
 	opendir.$O\
 	readdir.$O\
+	realpath.$O\
 	rename.$O\
 	round.$O\
 	setenv.$O\

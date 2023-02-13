@@ -8,5 +8,6 @@
 #define EXIT_FAILURE 1
 
 int setenv(char *name, char *value, int overwrite);
+char *realpath(char *path, char *buffer);
 
 #endif
