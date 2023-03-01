@@ -1080,3 +1080,12 @@ void
 SDL_SetMainReady(void)
 {
 }
+
+void
+SDL_GetVersion(SDL_version *v)
+{
+	/* these are arbitrary */
+	v->major = 2;
+	v->minor = 24;
+	v->patch = 1;
+}
