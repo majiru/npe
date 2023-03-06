@@ -12,6 +12,7 @@ OFILES=\
 	rwops.$O\
 	scale.$O\
 	sdl2.$O\
+	mixer.$O\
 	threads.$O\
 
 UPDATE=\

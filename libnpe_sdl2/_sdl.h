@@ -12,6 +12,9 @@
 
 struct npe_sdl {
 	Mousectl *mctl;
+	Rectangle grabout;
+	Point center;
+	int mgrab;
 	Mouse m, om;
 	int hints;
 	int mredraw;

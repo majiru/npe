@@ -1,8 +1,23 @@
 #include "_sdl.h"
 #include <bio.h>
 
+typedef struct {
+	uchar *memdata;
+	int memn;
+	int mempos;
+} Membuf;
+
+static vlong memsize(struct SDL_RWops *);
+static vlong memseek(struct SDL_RWops *, vlong, int);
+static size_t memread(struct SDL_RWops *, void *, size_t, size_t);
+static size_t memwrite(struct SDL_RWops *, const void *, size_t, size_t);
+static int memclose(struct SDL_RWops *);
+
 struct npe_sdl_rwops {
-	Biobuf;
+	union {
+		Biobuf;
+		Membuf;
+	};
 };
 
 static vlong bsize(struct SDL_RWops *);
@@ -52,6 +67,30 @@ badmode:
 	free(o);
 
 	return nil;
+}
+
+SDL_RWops*
+SDL_RWFromMem(void *mem, int size)
+{
+	SDL_RWops *o;
+	Membuf *b;
+
+	o = calloc(1, sizeof(*o)+sizeof(npe_sdl_rwops));
+	if(o == nil)
+		return nil;
+	o->p = (void*)(o+1);
+	b = (void*)o->p;
+	b->memdata = mem;
+	b->memn = size;
+	b->mempos = 0;
+
+
+	o->size = memsize;
+	o->seek = memseek;
+	o->read = memread;
+	o->write = memwrite;
+	o->close = memclose;
+	return o;
 }
 
 size_t
@@ -153,4 +192,86 @@ static int
 bclose(struct SDL_RWops *o)
 {
 	return Bterm(o->p);
+}
+
+static vlong
+memseek(struct SDL_RWops *o, vlong off, int whence)
+{
+	Membuf *b;
+
+	b = (Membuf*)o->p;
+	switch(whence){
+	case 0:
+		b->mempos = off;
+		break;
+	case 1:
+		b->mempos += off;
+		break;
+	case 2:
+		b->mempos = b->memn - 1;
+		b->mempos -= off;
+		break;
+	}
+	if(b->mempos < 0)
+		b->mempos = 0;
+
+	return b->mempos;
+}
+
+static size_t
+memread(struct SDL_RWops *o, void *b, size_t sz, size_t n)
+{
+	Membuf *buf;
+	uchar *p, *dot;
+	uchar *end;
+	size_t i;
+
+	buf = (Membuf*)o->p;
+	end = buf->memdata + buf->memn;
+	for(i = 0, p = b; i < n; i++, p += sz){
+		dot = buf->memdata + buf->mempos;
+		if(dot + sz >= end){
+			memmove(p, dot, end - dot);
+			buf->mempos = buf->memn;
+			dot = end;
+		}
+		if(dot == end)
+			return i;
+
+		assert(dot < end);
+		memmove(p, dot, sz);
+		buf->mempos += sz;
+	}
+
+	return i;
+}
+
+static size_t
+memwrite(struct SDL_RWops *o, const void *b, size_t sz, size_t n)
+{
+	Membuf *buf;
+	const uchar *p;
+	size_t i;
+
+	buf = (Membuf*)o->p;
+	for(i = 0, p = b; i < n; i++, p += sz){
+		memmove(buf->mempos + buf->memdata, p, sz);
+		buf->mempos += sz;
+	}
+	return i;
+}
+
+static vlong
+memsize(struct SDL_RWops *o)
+{
+	Membuf *b;
+	b = (Membuf*)o->p;
+
+	return b->memn;
+}
+
+static int
+memclose(struct SDL_RWops *o)
+{
+	return 0;
 }

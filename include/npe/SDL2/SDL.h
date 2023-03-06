@@ -33,6 +33,8 @@ typedef struct SDL_DisplayMode SDL_DisplayMode;
 typedef int SDL_SystemCursor;
 typedef union SDL_Color SDL_Color;
 typedef struct SDL_Palette SDL_Palette;
+typedef struct SDL_RendererInfo SDL_RendererInfo;
+typedef struct SDL_mutex SDL_mutex;
 
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_Renderer
@@ -60,6 +62,12 @@ void SDL_StopTextInput(void);
 SDL_bool SDL_HasSSE(void);
 SDL_bool SDL_HasSSE2(void);
 int SDL_Init(int);
+int SDL_InitSubSystem(int);
+int SDL_QuitSubSystem(int);
+int SDL_SetRelativeMouseMode(SDL_bool enabled);
+int SDL_GetRelativeMouseMode(void);
+void SDL_SetWindowIcon(SDL_Window*,SDL_Surface*);
+void SDL_SetWindowBordered(SDL_Window*,SDL_bool);
 SDL_Keymod SDL_GetModState(void);
 int SDL_ShowCursor(int toggle);
 Uint64 SDL_GetPerformanceFrequency(void);
@@ -135,8 +143,21 @@ char *SDL_GetBasePath(void);
 char *SDL_GetPrefPath(char *org, char *app);
 int SDL_SetRenderDrawColor(SDL_Renderer *r, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode);
+int SDL_GetNumDisplayModes(int displayIndex);
 void SDL_ShowWindow(SDL_Window *w);
 int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
+int SDL_GetNumVideoDisplays(void);
+void SDL_SetModState(SDL_Keymod modstate);
+SDL_mutex* SDL_CreateMutex(void);
+void SDL_DestroyMutex(SDL_mutex*);
+int SDL_LockMutex(SDL_mutex*);
+int SDL_UnlockMutex(SDL_mutex*);
+#define SDL_mutexV(x) SDL_UnlockMutex(x)
+#define SDL_mutexP(x) SDL_LockMutex(x)
+int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
+int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
+int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
+int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
  
 enum {
 	SDL_QUERY = -1,
@@ -156,9 +177,10 @@ enum {
 	SDL_WINDOWPOS_CENTERED = -1,
 	SDL_WINDOWPOS_UNDEFINED = -2,
 
-	SDL_INIT_AUDIO = 1<<0,
-	SDL_INIT_VIDEO = 1<<1,
-	SDL_INIT_JOYSTICK = 1<<2,
+	SDL_INIT_TIMER = 1<<0,
+	SDL_INIT_AUDIO = 1<<1,
+	SDL_INIT_VIDEO = 1<<2,
+	SDL_INIT_JOYSTICK = 0,
 
 	SDL_BLENDMODE_NONE = 0,
 	SDL_BLENDMODE_BLEND,
@@ -169,14 +191,19 @@ enum {
 
 	SDL_PIXELFORMAT_ARGB8888 = 0x30128888,
 	SDL_PIXELFORMAT_XRGB8888 = 0x16161804,
+	SDL_PIXELFORMAT_INDEX8 = 0x13000801,
 	SDL_PIXELFORMAT_RGB24 = 0x17101803,
 	SDL_PIXELFORMAT_RGB888 = SDL_PIXELFORMAT_XRGB8888,
 
 	/* shit no one cares about */
 	SDL_TEXTUREACCESS_STREAMING = 0,
 	SDL_TEXTUREACCESS_STATIC = 0,
+	SDL_TEXTUREACCESS_TARGET = 0,
 	SDL_RENDERER_ACCELERATED = 0,
 	SDL_RENDERER_PRESENTVSYNC = 0,
+	SDL_INIT_NOPARACHUTE = 0,
+	SDL_RENDERER_SOFTWARE = 0,
+	SDL_SWSURFACE = 0,
 
 	/* FIXME steal from rio and add missing? */
 	SDL_SYSTEM_CURSOR_ARROW = 0,
@@ -201,13 +228,19 @@ enum {
 	SDL_BUTTON_LMASK = 1<<SDL_BUTTON_LEFT,
 	SDL_BUTTON_MMASK = 1<<SDL_BUTTON_MIDDLE,
 	SDL_BUTTON_RMASK = 1<<SDL_BUTTON_RIGHT,
+
+	KMOD_NONE = 0,
 };
 
+
 #define SDL_BUTTON(x) (1<<(x))
+
+#define SDL_MUSTLOCK(surface) (SDL_FALSE)
 
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_HINT_RENDER_SCALE_QUALITY"
 #define SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4 "SDL_WINDOWS_NO_CLOSE_ON_ALT_F4"
 #define SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH "SDL_MOUSE_FOCUS_CLICKTHROUGH"
+#define SDL_HINT_WINDOWS_DISABLE_THREAD_NAMING "SDL_WINDOWS_DISABLE_THREAD_NAMING"
 
 struct SDL_Point {
 	int x, y;
@@ -225,7 +258,9 @@ struct SDL_Surface {
 	int keyset;
 	int w, h;
 	int pitch;
-	uchar pixels[];
+	int n;
+	void *i;
+	uchar *pixels;
 };
 
 struct SDL_DisplayMode {
@@ -249,6 +284,15 @@ struct SDL_Palette {
 struct SDL_PixelFormat {
 	SDL_Palette *palette;
 	int format;
+};
+
+struct SDL_RendererInfo {
+	int max_texture_width;
+	int max_texture_height;
+};
+
+struct SDL_mutex {
+	Lock l;
 };
 
 #endif

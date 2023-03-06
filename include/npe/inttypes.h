@@ -3,7 +3,9 @@
 
 #include <stdint.h>
 
+#ifndef CHAR_BIT
 #define CHAR_BIT 8
+#endif
 
 #define PRId64 "%lld"
 #define PRIu64 "%llud"

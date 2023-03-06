@@ -28,6 +28,7 @@ static Alt salt[Numchan+1] = {
 
 static int rune2scancode(Rune r);
 static void kbdproc(void *);
+static void mouseproc(void *);
 
 int
 npe_sdl_init_input(void)
@@ -37,14 +38,24 @@ npe_sdl_init_input(void)
 
 	salt[Ckey].c = chancreate(sizeof(Rune), 20);
 	salt[Ckeytype].c = chancreate(sizeof(int), 20);
-	salt[Cmouse].c = npe_sdl.mctl->c;
+	salt[Cmouse].c = chancreate(sizeof(Mouse), 20);
 	salt[Cresize].c = npe_sdl.mctl->resizec;
 	kctl.c = salt[Ckey].c; /* for enter() */
 
-	if(salt[Ckey].c == nil || salt[Ckeytype].c == nil || proccreate(kbdproc, nil, 4096) < 0)
+	if(salt[Ckey].c == nil || salt[Ckeytype].c == nil || salt[Cmouse].c == nil)
+		return -1;
+
+	if(proccreate(kbdproc, nil, 4096) < 0 || proccreate(mouseproc, nil, 4096) < 0)
 		return -1;
 
 	return 0;
+}
+
+Uint32
+SDL_GetWindowID(SDL_Window *win)
+{
+	USED(win);
+	return 1;
 }
 
 SDL_Keymod
@@ -80,6 +91,12 @@ SDL_QuitRequested(void)
 	return quitreq;
 }
 
+void
+SDL_PumpEvents(void)
+{
+	/* FIXME does it matter? */
+}
+
 #define ISTEXT(r) ((r) >= 0x20 && ((r) < KF || (r) >= KF+0x1000))
 
 int
@@ -109,14 +126,27 @@ SDL_PollEvent(SDL_Event *e)
 			e->key.repeat = t == Rrepeat;
 			e->key.keysym.scancode = rune2scancode(rune);
 			e->key.keysym.sym = rune;
+			e->key.state = e->type;
 			return 1;
 		}
 		break;
 
 	case Cmouse:
+		if(screen == nil)
+			break;
+
+		if(eqpt(npe_sdl.m.xy, Pt(-1, -1))){
+			npe_sdl.m.xy = npe_sdl.center;
+			npe_sdl.om.xy = npe_sdl.center;
+			return 0; /* swallow */
+		}
+
 		memset(e, 0, sizeof(*e));
 		e->motion.x = (npe_sdl.m.xy.x - screen->r.min.x) * npe_sdl.scale;
 		e->motion.y = (npe_sdl.m.xy.y - screen->r.min.y) * npe_sdl.scale;
+		e->motion.xrel = (npe_sdl.m.xy.x - npe_sdl.om.xy.x) * npe_sdl.scale;
+		e->motion.yrel = (npe_sdl.m.xy.y - npe_sdl.om.xy.y) * npe_sdl.scale;
+
 		if(!eqpt(npe_sdl.m.xy, npe_sdl.om.xy)){
 			npe_sdl.mredraw = 1;
 			if(npe_sdl.m.buttons == npe_sdl.om.buttons){
@@ -156,13 +186,11 @@ SDL_PollEvent(SDL_Event *e)
 	case Cresize:
 		memset(e, 0, sizeof(*e));
 		npe_sdl.fullredraw = 1;
-		if(getwindow(display, Refnone) < 0){
-			fprint(2, "%r\n");
-			/* FIXME do something here? */
-			//threadexitsall(nil);
-		}
+		while(getwindow(display, Refnone) != 1)
+			;
 		e->type = SDL_WINDOWEVENT;
 		e->window.event = SDL_WINDOWEVENT_EXPOSED;
+		e->window.windowID = 1; //TODO more then one?
 		return 1;
 	}
 
@@ -335,11 +363,10 @@ kbdproc(void *)
 						kmod &= ~KMOD_LSHIFT;
 					else if(r == Kctl)
 						kmod &= ~KMOD_LCTRL;
-					else{
-						t = Rup;
-						send(salt[Ckey].c, &r);
-						send(salt[Ckeytype].c, &t);
-					}
+
+					t = Rup;
+					send(salt[Ckey].c, &r);
+					send(salt[Ckeytype].c, &t);
 				}
 			}
 			break;
@@ -348,4 +375,20 @@ kbdproc(void *)
 	}
 
 	threadexits(nil);
+}
+
+static void
+mouseproc(void *)
+{
+	Mouse m;
+	for(;;){
+		recv(npe_sdl.mctl->c, &m);
+		if(npe_sdl.mgrab == SDL_TRUE){
+			if(!ptinrect(m.xy, npe_sdl.grabout)){
+				moveto(npe_sdl.mctl, npe_sdl.center);
+				m.xy = Pt(-1,-1);
+			}
+		}
+		send(salt[Cmouse].c, &m);
+	}
 }

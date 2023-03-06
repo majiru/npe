@@ -55,6 +55,33 @@ static Cursor nocursor = {
 	},
 };
 
+int
+SDL_InitSubSystem(int mask)
+{
+	/* FIXME implement */
+	USED(mask);
+	return 0;
+}
+
+int
+SDL_QuitSubSystem(int mask)
+{
+	/* FIXME implement */
+	USED(mask);
+	return 0;
+}
+
+void
+SDL_SetWindowIcon(SDL_Window *w, SDL_Surface *icon)
+{
+	USED(w); USED(icon);
+}
+
+void
+SDL_SetWindowBordered(SDL_Window *w, SDL_bool flag)
+{
+	USED(w); USED(flag);
+}
 
 int
 SDL_Init(int mask)
@@ -305,15 +332,34 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 {
 	SDL_Surface *s;
 	int n;
+	Memimage *i;
 
 	USED(flags, rm, gm, bm, am); /* FIXME flags & masks */
 
 	n = w*h*bpp/8;
-	if((s = calloc(1, sizeof(*s)+n)) == nil){
+	if((s = calloc(1, sizeof(*s))) == nil){
 		werrstr("SDL_CreateRGBSurface: memory");
 		return nil;
 	}
-	s->format = &argb8888;
+	s->i = i = allocmemimage(Rect(0,0,w,h), screen->chan);
+	s->format = calloc(1, sizeof(SDL_PixelFormat));
+	switch(bpp){
+	case 32:
+		s->format->format = SDL_PIXELFORMAT_ARGB8888;
+		s->pixels = i->data->bdata;
+		break;
+	case 8:
+		s->format->format = SDL_PIXELFORMAT_INDEX8;
+		s->format->palette = calloc(1, sizeof(SDL_Palette));
+		s->format->palette->ncolors = 256;
+		s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256);
+		s->pixels = calloc(1, n);
+		break;
+	default:
+		werrstr("non supported bpp");
+		return nil;
+	}
+	
 	s->w = w;
 	s->h = h;
 	s->pitch = w*bpp/8;
@@ -321,6 +367,7 @@ SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, 
 	s->clip_rect.y = 0;
 	s->clip_rect.w = w;
 	s->clip_rect.h = h;
+	s->n = n;
 
 	return s;
 }
@@ -365,9 +412,149 @@ SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 	return s;
 }
 
+int
+SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color)
+{
+	Uint32 *p;
+	int i;
+	USED(rect);
+
+	switch(dst->format->format){
+	case SDL_PIXELFORMAT_XRGB8888:
+	case SDL_PIXELFORMAT_ARGB8888:
+		p = (Uint32*)dst->pixels;
+		for(i = 0; i < dst->n / sizeof(*p); i++)
+			p[i] = color;
+		break;
+	case SDL_PIXELFORMAT_INDEX8:
+		for(i = 0; i < dst->n; i++)
+			dst->pixels[i] = color;
+		break;
+	}
+
+	return 0;
+}
+
+int
+SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors)
+{
+	int i;
+
+	assert(palette->ncolors >= firstcolor + ncolors);
+	for(i = firstcolor; i < firstcolor + ncolors; i++)
+		palette->colors[i] = colors[i - firstcolor];
+	return 0;
+}
+
+static void
+syncpalette(SDL_Surface *s)
+{
+	SDL_Color *c;
+	Uint8 *to;
+	int j;
+
+	to = ((Memimage*)s->i)->data->bdata;
+	for(j = 0; j < s->n; j++){
+		c = s->format->palette->colors + s->pixels[j];
+		*to++ = c->b;
+		*to++ = c->g;
+		*to++ = c->r;
+		*to++ = c->a;
+	}
+}
+
+int
+SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect)
+{
+	Rectangle r, r2;
+
+	r = srcrect == nil ? Rect(0, 0, src->w, src->h) : Rect(srcrect->x, srcrect->y, srcrect->x+srcrect->w, srcrect->y+srcrect->h);
+	r2 = dstrect == nil ? Rect(0, 0, dst->w, dst->h) : Rect(dstrect->x, dstrect->y, dstrect->x+dstrect->w, dstrect->y+dstrect->h);
+
+	if(src->format->format == SDL_PIXELFORMAT_INDEX8)
+		syncpalette(src);
+
+	/* FIXME */
+	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
+	memimagedraw(dst->i, r2, src->i, ZP, nil, ZP, S);
+	return 0;
+}
+
+int
+SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect)
+{
+	Rectangle r, r2;
+	Memimage *rowimg;
+	int w, h;
+	int scale;
+	ulong *s, *d, *e;
+	ulong *out;
+	int i, y;
+
+	r = srcrect == nil ? Rect(0, 0, src->w, src->h) : Rect(srcrect->x, srcrect->y, srcrect->x+srcrect->w, srcrect->y+srcrect->h);
+	r2 = dstrect == nil ? Rect(0, 0, dst->w, dst->h) : Rect(dstrect->x, dstrect->y, dstrect->x+dstrect->w, dstrect->y+dstrect->h);
+
+	w = Dx(r);
+	h = Dy(r);
+
+	scale = Dx(r2)/w;
+	if(scale <= 0)
+		scale = 1;
+	else if(scale > 12)
+		scale = 12;
+
+	rowimg = allocmemimage(Rect(0, 0, scale*w, 1), ((Memimage*)src->i)->chan);
+
+	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
+	if(src->format->format == SDL_PIXELFORMAT_INDEX8)
+		syncpalette(src);
+
+	for(y = 0; y < h; y++){
+		s = wordaddr(src->i, Pt(0, y));
+		d = (ulong*)rowimg->data->bdata;
+		e = s + w;
+		for(; s < e; s++){
+			switch(scale){
+			case 12:
+				*d++ = *s;
+			case 11:
+				*d++ = *s;
+			case 10:
+				*d++ = *s;
+			case 9:
+				*d++ = *s;
+			case 8:
+				*d++ = *s;
+			case 7:
+				*d++ = *s;
+			case 6:
+				*d++ = *s;
+			case 5:
+				*d++ = *s;
+			case 4:
+				*d++ = *s;
+			case 3:
+				*d++ = *s;
+			case 2:
+				*d++ = *s;
+			case 1:
+				*d++ = *s;
+			}
+		}
+		d = (ulong*)rowimg->data->bdata;
+		for(i = 0; i < scale; i++){
+			out = wordaddr(dst->i, Pt(0, y*scale + i));
+			memcpy(out, d, scale*w*4);
+		}
+	}
+	freememimage(rowimg);
+	return 0;
+}
+
 void
 SDL_FreeSurface(SDL_Surface *surface)
 {
+	freememimage(surface->i);
 	memset(surface, 0, sizeof(surface));
 	free(surface);
 }
@@ -581,6 +768,7 @@ SDL_RenderCopy(SDL_Renderer *rend, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 {
 	Rectangle sr, dr;
 	int logiw, logih;
+	ulong chan;
 
 	if(rend->logiw > 0 && rend->logih > 0){
 		logiw = rend->logiw;
@@ -604,7 +792,11 @@ SDL_RenderCopy(SDL_Renderer *rend, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 
 	if(back == nil || Dx(back->r) != logiw || Dy(back->r) != logih){
 		freememimage(back);
-		back = allocmemimage(Rect(0, 0, logiw, logih), ARGB32);
+		if(screen)
+			chan = screen->chan;
+		else
+			chan = ARGB32;
+		back = allocmemimage(Rect(0, 0, logiw, logih), chan);
 		if(back == nil){
 			werrstr("SDL_RenderCopy: %r");
 			return -1;
@@ -675,6 +867,8 @@ SDL_RenderPresent(SDL_Renderer *rend)
 			replclipr(screen, 0, clipr);
 		}
 	}
+	while(screen == nil && getwindow(display, Refnone) != 1)
+		/* drawterm window change lag */;
 	draw(screen, screen->r, front, nil, ZP);
 	if(cursor != nil && showcursor)
 		draw(screen, r, cursor->i, cursor->m, ZP);
@@ -755,7 +949,8 @@ SDL_SetWindowSize(SDL_Window *, int w, int h)
 			n = fprint(f, "resize -dx %d -dy %d", w+Borderwidth*2, h+Borderwidth*2);
 			close(f);
 			if(n > 0){
-				getwindow(display, Refnone);
+				while(getwindow(display, Refnone) != 1)
+					;
 				npe_sdl.fullredraw = 1;
 			}
 		}
@@ -794,8 +989,11 @@ SDL_SetWindowPosition(SDL_Window *, int x, int y)
 		n = fprint(f, "move -minx %d -miny %d", x, y);
 		close(f);
 		if(n > 0){
-			getwindow(display, Refnone);
+			while(getwindow(display, Refnone) != 1)
+				;
 			npe_sdl.fullredraw = 1;
+			npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
+			npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
 		}
 	}
 }
@@ -820,6 +1018,23 @@ SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode *mode)
 	return SDL_GetDesktopDisplayMode(displayIndex, mode);
 }
 
+int
+SDL_GetNumDisplayModes(int displayIndex)
+{
+	if(displayIndex != 0)
+		return -1;
+	return 1;
+}
+
+int
+SDL_GetDisplayMode(int displayIndex, int modeIndex, SDL_DisplayMode *mode)
+{
+	USED(modeIndex);
+	physw = 1280;
+	physh = 960;
+	return SDL_GetDesktopDisplayMode(displayIndex, mode);
+}
+
 void
 SDL_SetWindowTitle(SDL_Window *, char *title)
 {
@@ -829,6 +1044,13 @@ SDL_SetWindowTitle(SDL_Window *, char *title)
 		write(f, title, strlen(title));
 		close(f);
 	}
+}
+
+int
+SDL_GetNumVideoDisplays(void)
+{
+	/* FIXME implement multihead for plan9 */
+	return 1;
 }
 
 void
@@ -1077,15 +1299,137 @@ SDL_JoystickOpen(int n)
 }
 
 void
+SDL_JoystickClose(SDL_Joystick *js)
+{
+	USED(js);
+}
+
+int
+SDL_JoystickNumAxes(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumButtons(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumHats(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickNumBalls(SDL_Joystick *js)
+{
+	USED(js);
+	return -1;
+}
+
+int
+SDL_JoystickEventState(int state)
+{
+	USED(state);
+	return 0;
+}
+
+void
+SDL_JoystickUpdate(void)
+{
+}
+
+char*
+SDL_JoystickName(SDL_Joystick *js)
+{
+	USED(js);
+	return nil;
+}
+
+Sint16
+SDL_JoystickGetAxis(SDL_Joystick *js, int axis)
+{
+	USED(js); USED(axis);
+	return 0;
+}
+
+Uint8
+SDL_JoystickGetHat(SDL_Joystick *js, int hat)
+{
+	USED(js); USED(hat);
+	return 0;
+}
+
+Uint8
+SDL_JoystickGetButton(SDL_Joystick *js, int button)
+{
+	USED(js); USED(button);
+	return 0;
+}
+
+int
+SDL_SetRelativeMouseMode(SDL_bool enabled)
+{
+	if(screen){
+		npe_sdl.grabout = insetrect(screen->r, Dx(screen->r)/8);
+		npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
+		if(enabled)
+			SDL_ShowCursor(0);
+		else
+			SDL_ShowCursor(1);
+	}
+	npe_sdl.mgrab = enabled;
+	return 0;
+}
+
+void
 SDL_SetMainReady(void)
 {
 }
 
-void
-SDL_GetVersion(SDL_version *v)
+int
+SDL_GetRelativeMouseMode(void)
 {
-	/* these are arbitrary */
-	v->major = 2;
-	v->minor = 24;
-	v->patch = 1;
+	return npe_sdl.mgrab;
+}
+
+SDL_mutex*
+SDL_CreateMutex(void)
+{
+	SDL_mutex *m;
+
+	m = mallocz(sizeof *m, 1);
+	return m;
+}
+
+void
+SDL_DestroyMutex(SDL_mutex *m)
+{
+	free(m);
+}
+
+int
+SDL_LockMutex(SDL_mutex *m)
+{
+	lock(&m->l);
+	return 0;
+}
+
+int
+SDL_UnlockMutex(SDL_mutex *m)
+{
+	unlock(&m->l);
+	return 0;
+}
+
+void
+SDL_SetModState(SDL_Keymod modstate)
+{
+	/* FIXME: do we care? */
+	USED(modstate);
 }
