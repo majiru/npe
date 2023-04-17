@@ -1433,3 +1433,12 @@ SDL_SetModState(SDL_Keymod modstate)
 	/* FIXME: do we care? */
 	USED(modstate);
 }
+
+void
+SDL_GetVersion(SDL_version *v)
+{
+	/* these are arbitrary */
+	v->major = 2;
+	v->minor = 24;
+	v->patch = 1;
+}
