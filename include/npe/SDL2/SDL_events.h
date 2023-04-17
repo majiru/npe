@@ -30,6 +30,7 @@ enum {
 	SDL_WINDOWEVENT_LEAVE,
 	SDL_WINDOWEVENT_CLOSE,
 	SDL_JOYBALLMOTION,
+	SDL_JOYHATMOTION,
 
 	SDL_PRESSED = SDL_KEYDOWN,
 	SDL_RELEASED = SDL_KEYUP,
@@ -39,6 +40,16 @@ enum {
 	SDL_ADDEVENT = 0,
 	SDL_PEEKEVENT,
 	SDL_GETEVENT,
+
+	SDL_HAT_LEFTUP = 0,
+	SDL_HAT_LEFT,
+	SDL_HAT_LEFTDOWN,
+	SDL_HAT_UP,
+	SDL_HAT_CENTERED,
+	SDL_HAT_DOWN,
+	SDL_HAT_RIGHTUP,
+	SDL_HAT_RIGHT,
+	SDL_HAT_RIGHTDOWN,
 };
 
 typedef struct SDL_WindowEvent SDL_WindowEvent;
@@ -109,6 +120,10 @@ struct SDL_Event {
 		int xrel;
 		int yrel;
 	}jball;
+	struct {
+		int hat;
+		int value;
+	}jhat;
 	struct {
 		int x, y;
 		int xrel, yrel;
