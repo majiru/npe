@@ -4,12 +4,15 @@
 double
 log2(double x)
 {
+	static double ln2c = 0.0;
 	if(x == 0)
 		return -hugeD;
 	if(x < 0 || isNaN(x))
 		return NaN();
+	if(ln2c == 0.0)
+		ln2c = log(2.0);
 
-	return log(x)*ln2o1;
+	return log(x)/ln2c;
 }
 
 float

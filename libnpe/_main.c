@@ -15,8 +15,6 @@ npe_threadexit(int x)
 void
 threadmain(int argc, char *argv[])
 {
-	setfcr(getfcr() & ~(FPINVAL|FPOVFL));
-
 	exit = npe_threadexit;
 
 	argv0 = *argv; /* for sdl to set at least some kind of label */

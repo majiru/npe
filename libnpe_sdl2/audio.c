@@ -201,7 +201,6 @@ SDL_OpenAudioDevice(char *dev, int rec, SDL_AudioSpec *want, SDL_AudioSpec *have
 			dup(p[0], rec ? 1 : 0); close(p[0]);
 			close(p[1]);
 			//close(2);
-			setfcr(FPPDBL|FPRNR|FPINVAL|FPZDIV|FPOVFL);
 			if(execl("/bin/audio/pcmconv", "pcmconv", rec ? "-o" : "-i", spec, nil) != 0)
 				exits("%r");
 		}else if(a->pidconv < 0){
