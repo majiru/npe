@@ -11,8 +11,10 @@ HFILES=\
 OFILES=\
 	_main.$O\
 	_npe.$O\
+	basename.$O\
 	closedir.$O\
 	dirfd.$O\
+	dirname.$O\
 	exp2.$O\
 	fstatat.$O\
 	fts_children.$O\
