@@ -50,6 +50,7 @@ OFILES=\
 	trunc.$O\
 	unlink.$O\
 	usleep.$O\
+	utime.$O\
 
 UPDATE=\
 	mkfile\
