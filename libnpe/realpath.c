@@ -6,7 +6,7 @@ char *
 realpath(char *path, char *buffer)
 {
 	char *s, p[PATH_MAX];
-	int f;
+	int f, pathlen, n;
 
 	s = nil;
 	if((f = open(path, OREAD)) >= 0){
@@ -14,9 +14,18 @@ realpath(char *path, char *buffer)
 			s = buffer == nil ? strdup(p) : strcpy(buffer, p);
 		close(f);
 	}
-	if(s == nil && strlen(path) < sizeof(p)){
-		strcpy(buffer, path);
-		s = cleanname(buffer);
+	if(s == nil){
+		if(path[0] != '/'){
+			pathlen = strlen(path);
+			if(getwd(p, sizeof(p)) == nil || (n = strlen(p))+1+pathlen >= sizeof(p))
+				return nil;
+			p[n++] = '/';
+			strcpy(p+n, path);
+			path = p;
+		}else if(strlen(path) >= sizeof(p))
+			return nil;
+
+		s = cleanname(buffer == nil ? strdup(path) : strcpy(buffer, path));
 	}
 
 	return s;
