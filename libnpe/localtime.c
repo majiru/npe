@@ -21,6 +21,7 @@ npe_localtime(time_t *timep)
 		tm.tm_wday = t->wday;
 		tm.tm_yday = t->yday;
 		tm.tm_isdst = 0; /* FIXME */
+		tm.tm_zone = "local";
 	}
 
 	return &tm;

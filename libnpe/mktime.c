@@ -15,7 +15,7 @@ mktime(struct tm *tm)
 	t.wday = tm->tm_wday;
 	t.yday = tm->tm_yday;
 	t.tzoff = 0;
-	t.tz = nil;
+	t.tz = tzload(tm->tm_zone);
 	/* ... = tm.tm_isdst; */ /* FIXME */
 
 	return tmnorm(&t) / Nsec;

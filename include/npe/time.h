@@ -15,6 +15,7 @@ struct tm {
 	int tm_wday;
 	int tm_yday;
 	int tm_isdst;
+	char *tm_zone;
 };
 
 #include <sys/time.h>
