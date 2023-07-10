@@ -125,6 +125,8 @@ SDL_PollEvent(SDL_Event *e)
 			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
 			e->key.repeat = t == Rrepeat;
 			e->key.keysym.scancode = rune2scancode(rune);
+			if(rune == '\n')
+				rune = SDLK_RETURN;
 			e->key.keysym.sym = rune;
 			e->key.state = e->type;
 			return 1;

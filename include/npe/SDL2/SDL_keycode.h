@@ -44,7 +44,7 @@ enum {
 	SDLK_8,
 	SDLK_9,
 	SDLK_DELETE = Kdel,
-	SDLK_RETURN = '\n',
+	SDLK_RETURN = '\r',
 	SDLK_ESCAPE = Kesc,
 	SDLK_LESS = '<',
 	SDLK_SPACE = ' ',
