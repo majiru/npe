@@ -13,7 +13,8 @@ realpath(char *path, char *buffer)
 		if(fd2path(f, p, sizeof(p)) == 0)
 			s = buffer == nil ? strdup(p) : strcpy(buffer, p);
 		close(f);
-	}else if(strlen(path) < sizeof(p)){
+	}
+	if(s == nil && strlen(path) < sizeof(p)){
 		strcpy(buffer, path);
 		s = cleanname(buffer);
 	}
