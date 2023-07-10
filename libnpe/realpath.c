@@ -9,7 +9,7 @@ realpath(char *path, char *buffer)
 	int f;
 
 	s = nil;
-	if((f = open(path, OREAD)) < 0){
+	if((f = open(path, OREAD)) >= 0){
 		if(fd2path(f, p, sizeof(p)) == 0)
 			s = buffer == nil ? strdup(p) : strcpy(buffer, p);
 		close(f);
