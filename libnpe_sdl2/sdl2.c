@@ -1138,7 +1138,7 @@ SDL_CreateWindow(char *title, int x, int y, int w, int h, Uint32)
 		if(x == SDL_WINDOWPOS_CENTERED)
 			x = display->image->r.min.x + (Dx(display->image->r) - w)/2;
 		if(y == SDL_WINDOWPOS_CENTERED)
-			y = display->image->r.min.y + (Dx(display->image->r) - w)/2;
+			y = display->image->r.min.y + (Dy(display->image->r) - h)/2;
 		SDL_SetWindowPosition(&onewin, x, y);
 	}
 
