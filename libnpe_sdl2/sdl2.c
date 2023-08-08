@@ -262,7 +262,7 @@ SDL_UpdateTexture(SDL_Texture *t, SDL_Rect *re, void *pixels, int pitch)
 
 	r = re ? Rect(re->x, re->y, re->x+re->w, re->y+re->h) : t->m->r;
 	pix = pixels;
-	if(pitch == Dx(r)){
+	if(pitch == Dx(r)*4){
 		if(loadmemimage(t->m, r, pix, Dx(r)*Dy(r)*4) < 0){
 			werrstr("SDL_UpdateTexture: %r");
 			return -1;
