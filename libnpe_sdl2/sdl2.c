@@ -825,7 +825,7 @@ SDL_RenderCopy(SDL_Renderer *rend, SDL_Texture *t, SDL_Rect *sre, SDL_Rect *dre)
 		backcopy = malloc(logiw*logih*4);
 	}
 
-	if(dre == nil && (Dx(sr) != logiw || Dy(sr) != logih))
+	if(Dx(dr)/Dx(sr) > 1 || Dy(dr)/Dy(sr) > 1)
 		npe_sdl_scale((u32int*)byteaddr(t->m, ZP), Dx(sr), Dy(sr), (u32int*)byteaddr(back, ZP), logiw, logih);
 	else
 		memimagedraw(back, dr, t->m, sr.min, nil, ZP, duff(t->blend));
