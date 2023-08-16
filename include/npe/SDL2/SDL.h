@@ -57,6 +57,7 @@ typedef struct SDL_mutex SDL_mutex;
 #include <SDL2/SDL_quit.h>
 #include <SDL2/SDL_rwops.h>
 #include <SDL2/SDL_version.h>
+#include <SDL2/SDL_video.h>
 
 void SDL_StopTextInput(void);
 SDL_bool SDL_HasSSE(void);

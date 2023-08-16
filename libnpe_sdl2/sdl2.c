@@ -744,6 +744,13 @@ SDL_GetWindowSize(SDL_Window *, int *w, int *h)
 }
 
 void
+SDL_GL_GetDrawableSize(SDL_Window *, int *w, int *h)
+{
+	*w = Dx(screen->r);
+	*h = Dy(screen->r);
+}
+
+void
 SDL_GetWindowPosition(SDL_Window *, int *x, int *y)
 {
 	*x = screen->r.min.x;
