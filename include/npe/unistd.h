@@ -41,6 +41,7 @@ typedef unsigned useconds_t;
 
 #define getcwd getwd
 #define stat npe_stat
+#define fstat npe_fstat
 
 struct stat {
 	uvlong st_size;
@@ -49,6 +50,7 @@ struct stat {
 };
 
 int npe_stat(char *filename, struct stat *buf);
+int npe_fstat(int fd, struct stat *buf);
 int fstatat(int dirfd, char *path, struct stat *buf, int flags);
 int unlink(char *path);
 int access(char *name, int mode);

@@ -15,6 +15,7 @@ OFILES=\
 	closedir.$O\
 	dirfd.$O\
 	dirname.$O\
+	fstat.$O\
 	exp2.$O\
 	fstatat.$O\
 	fts_children.$O\
