@@ -4,6 +4,7 @@
 /* FIXME this only supports a single handler */
 
 static sa_handler last;
+sa_handler SIG_DFL = (void*)1, SIG_IGN = nil;
 
 static int
 handler(void*, char *s)

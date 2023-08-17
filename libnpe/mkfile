@@ -50,6 +50,7 @@ OFILES=\
 	round.$O\
 	setenv.$O\
 	sigaction.$O\
+	sigemptyset.$O\
 	stat.$O\
 	strerror.$O\
 	strftime.$O\
