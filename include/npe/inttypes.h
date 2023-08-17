@@ -12,5 +12,6 @@
 #define PRIi64 PRId64
 #define PRIx64 "%llx"
 #define PRIdPTR "%p"
+#define PRIuPTR "%p"
 
 #endif
