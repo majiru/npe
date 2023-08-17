@@ -35,6 +35,7 @@ OFILES=\
 	isatty.$O\
 	isinf.$O\
 	isnormal.$O\
+	ldexpf.$O\
 	log1p.$O\
 	localtime.$O\
 	log2.$O\
