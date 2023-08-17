@@ -4,6 +4,7 @@
 #include <npe.h>
 
 #define M_PI 3.14159265358979323846
+#define HUGE_VAL 1.79769313486231e+308
 
 float npe_infinity(void);
 #define INFINITY (npe_infinity())
