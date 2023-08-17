@@ -16,8 +16,10 @@ OFILES=\
 	closedir.$O\
 	dirfd.$O\
 	dirname.$O\
+	div.$O\
 	fstat.$O\
 	exp2.$O\
+	fmax.$O\
 	fstatat.$O\
 	fts_children.$O\
 	fts_close.$O\
