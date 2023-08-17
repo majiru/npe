@@ -13,6 +13,7 @@ OFILES=\
 	_npe.$O\
 	acosh.$O\
 	basename.$O\
+	cbrtf.$O\
 	closedir.$O\
 	dirfd.$O\
 	dirname.$O\
