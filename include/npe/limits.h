@@ -25,6 +25,10 @@
 #define SHRT_MAX 0x7fff
 #endif
 
+#ifndef USHRT_MAX
+#define USHRT_MAX 0xffff
+#endif
+
 #ifndef SHRT_MIN
 #define SHRT_MIN (-SHRT_MAX-1)
 #endif
