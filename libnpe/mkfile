@@ -29,6 +29,7 @@ OFILES=\
 	getenv.$O\
 	gettimeofday.$O\
 	gmtime.$O\
+	hypotf.$O\
 	iconv.$O\
 	iconv_close.$O\
 	iconv_open.$O\

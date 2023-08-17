@@ -58,5 +58,6 @@ double acosh(double x);
 double log1p(double x);
 double fmax(double x, double y);
 float ldexpf(float x, int n);
+float hypotf(float x, float y);
 
 #endif
