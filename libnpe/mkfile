@@ -11,6 +11,7 @@ HFILES=\
 OFILES=\
 	_main.$O\
 	_npe.$O\
+	acosh.$O\
 	basename.$O\
 	closedir.$O\
 	dirfd.$O\
@@ -32,11 +33,13 @@ OFILES=\
 	isatty.$O\
 	isinf.$O\
 	isnormal.$O\
+	log1p.$O\
 	localtime.$O\
 	log2.$O\
 	lrint.$O\
 	lrintf.$O\
 	mkdir.$O\
+	mkstemp.$O\
 	mktime.$O\
 	opendir.$O\
 	readdir.$O\

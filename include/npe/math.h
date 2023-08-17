@@ -54,4 +54,7 @@ int isnormal(double d);
 /* FIXME this is totally wrong */
 #define signbit(x) (x == -0.0 || x < 0.0)
 
+double acosh(double x);
+double log1p(double x);
+
 #endif

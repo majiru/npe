@@ -9,5 +9,6 @@
 
 int setenv(char *name, char *value, int overwrite);
 char *realpath(char *path, char *buffer);
+int mkstemp(char *t);
 
 #endif
