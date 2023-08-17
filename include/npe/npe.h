@@ -10,6 +10,8 @@
 #include <libc.h>
 #endif
 
+typedef vlong off_t;
+
 #ifndef Nsec
 #define Nsec 1000000000ULL
 #define Nmsec 1000000ULL
