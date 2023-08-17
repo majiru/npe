@@ -56,5 +56,6 @@ int isnormal(double d);
 
 double acosh(double x);
 double log1p(double x);
+double fmax(double x, double y);
 
 #endif
