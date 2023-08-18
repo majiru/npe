@@ -3,7 +3,7 @@
 static void
 thread(void *x)
 {
-	pthread_t t;
+	npe_pthread_t *t;
 	void *p;
 
 	t = x;
@@ -16,7 +16,7 @@ thread(void *x)
 }
 
 int
-pthread_create(pthread_t *pt, const pthread_attr_t *attr, void *(*func)(void*), void *arg)
+pthread_create(pthread_t *pt, pthread_attr_t *attr, void *(*f)(void*), void *arg)
 {
 	npe_pthread_t *t;
 	int stacksz;
@@ -27,10 +27,10 @@ pthread_create(pthread_t *pt, const pthread_attr_t *attr, void *(*func)(void*), 
 
 	t = calloc(1, sizeof(npe_pthread_t));
 	t->waitchan = chancreate(sizeof(void*), 0);
-	t->func = func;
+	t->func = f;
 	t->arg = arg;
 	t->pid = proccreate(thread, t, stacksz);
-	*pt = t;
+	*pt = (pthread_t)t;
 
 	return 0;
 }

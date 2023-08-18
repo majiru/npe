@@ -2,6 +2,8 @@
 #include <pthread.h>
 #include <thread.h>
 
+typedef struct npe_pthread_t npe_pthread_t;
+
 struct pthread_attr_t {
 	unsigned stack_size;
 };
