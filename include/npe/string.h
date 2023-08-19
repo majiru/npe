@@ -3,6 +3,7 @@
 
 #include <npe.h>
 
-char *strerror(int);
+char *strerror(int errnum);
+int strerror_r(int errnum, char *buf, size_t buflen);
 
 #endif

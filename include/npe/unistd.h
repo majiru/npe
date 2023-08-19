@@ -57,4 +57,8 @@ int access(char *name, int mode);
 void usleep(useconds_t us);
 int isatty(int fd);
 
+int getopt(int argc, char *argv[], char *optstring);
+extern char *optarg;
+extern int optind, opterr, optopt;
+
 #endif
