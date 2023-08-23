@@ -234,10 +234,7 @@ npe_parg_reorder_simple(int argc, char *argv[],
                         const struct parg_option *longopts)
 {
 	struct parg_state ps;
-	int change;
-	int l = 0;
-	int m = 0;
-	int r = 0;
+	int change, l, m, r;
 
 	if (argc < 2) {
 		return argc;
