@@ -159,6 +159,8 @@ int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
 int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
 int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
 int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
+int SDL_LockTexture(SDL_Texture *texture, const SDL_Rect *rect, void **pixels, int *pitch);
+int SDL_UnlockTexture(SDL_Texture *texture);
  
 enum {
 	SDL_QUERY = -1,

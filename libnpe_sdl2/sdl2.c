@@ -254,6 +254,24 @@ SDL_CreateTextureFromSurface(SDL_Renderer *r, SDL_Surface *s)
 }
 
 int
+SDL_LockTexture(SDL_Texture *t, const SDL_Rect *re, void **pixels, int *pitch)
+{
+	Rectangle r;
+
+	r = re ? Rect(re->x, re->y, re->x+re->w, re->y+re->h) : t->m->r;
+	*pitch = Dx(r)*(t->m->depth/8);
+	*pixels = t->m->data->bdata;
+	return 0;
+}
+
+int
+SDL_UnlockTexture(SDL_Texture *t)
+{
+	USED(t);
+	return 0;
+}
+
+int
 SDL_UpdateTexture(SDL_Texture *t, SDL_Rect *re, void *pixels, int pitch)
 {
 	Rectangle r;
