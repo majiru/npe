@@ -46,7 +46,18 @@ typedef struct SDL_mutex SDL_mutex;
 
 #define SDL_zero(x) do{ memset(&(x), 0, sizeof(x)); }while(0)
 #define SDL_memset memset
+#define SDL_malloc malloc
 #define SDL_realloc realloc
+#define SDL_calloc calloc
+#define SDL_memcpy memcpy
+#define SDL_memmove memmove
+#define SDL_memcmp memcmp
+#define SDL_printf printf
+#define SDL_snprintf snprintf
+#define SDL_strlen strlen
+#define SDL_strlcpy strlcpy
+#define SDL_strstr strstr
+#define SDL_strncmp strncmp
 
 #include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_scancode.h>
@@ -81,6 +92,7 @@ void SDL_RestoreWindow(SDL_Window *window);
 void SDL_RaiseWindow(SDL_Window *window);
 int SDL_UpdateTexture(SDL_Texture *texture, SDL_Rect *rect, void *pixels, int pitch);
 int SDL_RenderClear(SDL_Renderer *renderer);
+int SDL_RenderFillRect(SDL_Renderer *r, SDL_Rect *rect);
 int SDL_GetWindowDisplayIndex(SDL_Window *window);
 void SDL_FreeSurface(SDL_Surface *surface);
 Uint32 SDL_GetGlobalMouseState(int *x, int *y);
@@ -92,6 +104,7 @@ void SDL_FreeCursor(SDL_Cursor *cursor);
 SDL_Surface *SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt);
 SDL_Surface *SDL_CreateRGBSurface(Uint32 flags, int width, int height, int depth, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am);
 SDL_Surface *SDL_CreateRGBSurfaceFrom(void *pixels, int w, int h, int bpp, int pitch, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am);
+void SDL_GetRGB(Uint32 pixel, const SDL_PixelFormat *format, Uint8 *r, Uint8 *g, Uint8 *b);
 Uint32 SDL_MapRGB(SDL_PixelFormat *format, Uint8 r, Uint8 g, Uint8 b);
 int SDL_SetColorKey(SDL_Surface *surface, int flag, Uint32 key);
 int SDL_SetSurfaceRLE(SDL_Surface *surface, int flag);
@@ -121,18 +134,21 @@ void SDL_SetWindowPosition(SDL_Window *window, int x, int y);
 void SDL_DestroyTexture(SDL_Texture *texture);
 void SDL_DestroyRenderer(SDL_Renderer *renderer);
 void SDL_DestroyWindow(SDL_Window *window);
+int SDL_GetDisplayUsableBounds(int displayIndex, SDL_Rect *rect);
 int SDL_GetDesktopDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 void SDL_SetWindowTitle(SDL_Window *window, char *title);
 int SDL_SetTextureBlendMode(SDL_Texture *texture, SDL_BlendMode blendMode);
 SDL_bool SDL_SetHint(char *name, char *value);
 SDL_Window *SDL_CreateWindow(char *title, int x, int y, int w, int h, Uint32 flags);
 SDL_Renderer *SDL_CreateRenderer(SDL_Window *window, int index, Uint32 flags);
+int SDL_CreateWindowAndRenderer(int width, int height, Uint32 window_flags, SDL_Window **window, SDL_Renderer **renderer);
 int SDL_SetRenderDrawBlendMode(SDL_Renderer *renderer, SDL_BlendMode blendMode);
 char *SDL_GetCurrentVideoDriver(void);
 SDL_Texture *SDL_CreateTexture(SDL_Renderer *renderer, Uint32 format, int access, int w, int h);
 void SDL_EnableScreenSaver(void);
 Uint32 SDL_GetTicks(void);
 int SDL_GetRendererOutputSize(SDL_Renderer *renderer, int *w, int *h);
+void SDL_RenderGetViewport(SDL_Renderer *rebderer, SDL_Rect *rect);
 int SDL_SaveBMP(SDL_Surface *s, const char *file);
 void SDL_ClearError(void);
 int SDL_SetTextureAlphaMod(SDL_Texture *texture, Uint8 alpha);
@@ -156,7 +172,9 @@ int SDL_UnlockMutex(SDL_mutex*);
 #define SDL_mutexV(x) SDL_UnlockMutex(x)
 #define SDL_mutexP(x) SDL_LockMutex(x)
 int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
+SDL_Palette *SDL_AllocPalette(int ncolors);
 int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
+int SDL_SetSurfacePalette(SDL_Surface *s, SDL_Palette *palette);
 int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
 int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
 int SDL_LockTexture(SDL_Texture *texture, const SDL_Rect *rect, void **pixels, int *pitch);
@@ -197,7 +215,10 @@ enum {
 	SDL_PIXELFORMAT_INDEX8 = 0x13000801,
 	SDL_PIXELFORMAT_RGB24 = 0x17101803,
 	SDL_PIXELFORMAT_ABGR8888 = 0x16762004,
+	SDL_PIXELFORMAT_XBGR8888 = 0x16561804,
+	SDL_PIXELFORMAT_BGR24 = 0x17401803,
 	SDL_PIXELFORMAT_RGB888 = SDL_PIXELFORMAT_XRGB8888,
+	SDL_PIXELFORMAT_BGR888 = SDL_PIXELFORMAT_XBGR8888,
 
 	/* shit no one cares about */
 	SDL_TEXTUREACCESS_STREAMING = 0,
@@ -245,6 +266,7 @@ enum {
 #define SDL_HINT_WINDOWS_NO_CLOSE_ON_ALT_F4 "SDL_WINDOWS_NO_CLOSE_ON_ALT_F4"
 #define SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH "SDL_MOUSE_FOCUS_CLICKTHROUGH"
 #define SDL_HINT_WINDOWS_DISABLE_THREAD_NAMING "SDL_WINDOWS_DISABLE_THREAD_NAMING"
+#define SDL_HINT_RENDER_VSYNC "SDL_RENDER_VSYNC"
 
 struct SDL_Point {
 	int x, y;
@@ -288,6 +310,7 @@ struct SDL_Palette {
 struct SDL_PixelFormat {
 	SDL_Palette *palette;
 	int format;
+	int BytesPerPixel;
 };
 
 struct SDL_RendererInfo {

@@ -26,7 +26,6 @@ static Alt salt[Numchan+1] = {
 	[Numchan] = { nil, nil, CHANNOBLK },
 };
 
-static int rune2scancode(Rune r);
 static void kbdproc(void *);
 static void mouseproc(void *);
 
@@ -91,6 +90,21 @@ SDL_QuitRequested(void)
 	return quitreq;
 }
 
+struct {
+	SDL_EventFilter f;
+	void *aux;
+} filter = {
+	nil,
+	nil,
+};
+
+void
+SDL_SetEventFilter(SDL_EventFilter f, void *userdata)
+{
+	filter.f = f;
+	filter.aux = userdata;
+}
+
 void
 SDL_PumpEvents(void)
 {
@@ -116,20 +130,20 @@ SDL_PollEvent(SDL_Event *e)
 				break;
 			e->type = SDL_TEXTINPUT;
 			e->text.text[runetochar(e->text.text, &rune)] = 0;
-			return 1;
+			goto Filter;
 		}else if((npe_sdl.hints & Altf4noclose) == 0 && (kmod & KMOD_LALT) != 0 && rune == (KF|4)){
 			e->type = SDL_QUIT;
 			quitreq = 1;
-			return 1;
+			goto Filter;
 		}else{
 			e->type = (t == Rup) ? SDL_KEYUP : SDL_KEYDOWN;
 			e->key.repeat = t == Rrepeat;
-			e->key.keysym.scancode = rune2scancode(rune);
+			e->key.keysym.scancode = SDL_GetScancodeFromKey(rune);
 			if(rune == '\n')
 				rune = SDLK_RETURN;
 			e->key.keysym.sym = rune;
 			e->key.state = e->type;
-			return 1;
+			goto Filter;
 		}
 		break;
 
@@ -153,7 +167,8 @@ SDL_PollEvent(SDL_Event *e)
 			npe_sdl.mredraw = 1;
 			if(npe_sdl.m.buttons == npe_sdl.om.buttons){
 				e->type = SDL_MOUSEMOTION;
-				return 1;
+				e->motion.state = npe_sdl.m.buttons;
+				goto Filter;
 			}
 		}
 		if(npe_sdl.m.buttons == npe_sdl.om.buttons)
@@ -163,25 +178,25 @@ SDL_PollEvent(SDL_Event *e)
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 			e->button.button = SDL_BUTTON_LEFT;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~1) | (npe_sdl.m.buttons & 1);
-			return 1;
+			goto Filter;
 		}
 		if((down = (npe_sdl.m.buttons & 2)) != (npe_sdl.om.buttons & 2)){ /* middle */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 			e->button.button = SDL_BUTTON_MIDDLE;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~2) | (npe_sdl.m.buttons & 2);
-			return 1;
+			goto Filter;
 		}
 		if((down = (npe_sdl.m.buttons & 4)) != (npe_sdl.om.buttons & 4)){ /* right */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 			e->button.button = SDL_BUTTON_RIGHT;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~4) | (npe_sdl.m.buttons & 4);
-			return 1;
+			goto Filter;
 		}
 		if(npe_sdl.m.buttons & (8|16)){
 			e->type = SDL_MOUSEWHEEL;
 			e->wheel.x = 0;
 			e->wheel.y = (npe_sdl.m.buttons & 8) ? 1 : -1;
-			return 1;
+			goto Filter;
 		}
 		break;
 
@@ -193,10 +208,15 @@ SDL_PollEvent(SDL_Event *e)
 		e->type = SDL_WINDOWEVENT;
 		e->window.event = SDL_WINDOWEVENT_EXPOSED;
 		e->window.windowID = 1; //TODO more then one?
-		return 1;
+		goto Filter;
 	}
 
 	return 0;
+
+Filter:
+	if(filter.f != nil && filter.f(filter.aux, e) == 0)
+		return 0;
+	return 1;
 }
 
 int
@@ -211,8 +231,8 @@ SDL_WaitEvent(SDL_Event *e)
 	return r;
 }
 
-static int
-rune2scancode(Rune r)
+SDL_Scancode
+SDL_GetScancodeFromKey(SDL_Keycode r)
 {
 	if(r >= 'a' && r <= 'z')
 		return r - 'a' + SDL_SCANCODE_A;
@@ -282,12 +302,29 @@ rune2scancode(Rune r)
 	return r;
 }
 
+static Uint8 kbdstate[SDL_NUM_SCANCODES];
+
+Uint8*
+SDL_GetKeyboardState(int *numkeys)
+{
+	if(numkeys != nil)
+		*numkeys = SDL_NUM_SCANCODES;
+	return kbdstate;
+}
+
+char*
+SDL_GetKeyName(SDL_Keycode key)
+{
+	USED(key);
+	return ""; /* FIXME */
+}
+
 static void
 kbdproc(void *)
 {
 	char buf[128], buf2[128], *s;
 	int kfd, n, kbin, t;
-	Rune r, o;
+	Rune r, scan, o;
 
 	threadsetname("kbdproc");
 	if((kfd = open("/dev/kbd", OREAD|OCEXEC)) < 0)
@@ -325,8 +362,12 @@ kbdproc(void *)
 
 		case 'k':
 			s = buf+1;
+			memset(kbdstate, 0, sizeof kbdstate);
 			while(*s){
 				s += chartorune(&r, s);
+				scan = SDL_GetScancodeFromKey(r);
+				if(scan < nelem(kbdstate))
+					kbdstate[scan] = 1;
 				if(utfrune(buf2+1, r) == nil){
 					t = Rdown;
 					if(r == Kalt){
@@ -356,8 +397,12 @@ kbdproc(void *)
 
 		case 'K':
 			s = buf2+1;
+			memset(kbdstate, 0, sizeof kbdstate);
 			while(*s){
 				s += chartorune(&r, s);
+				scan = SDL_GetScancodeFromKey(r);
+				if(scan < nelem(kbdstate))
+					kbdstate[scan] = 1;
 				if(utfrune(buf+1, r) == nil){
 					if(r == Kalt)
 						kmod &= ~KMOD_LALT;

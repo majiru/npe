@@ -21,22 +21,6 @@ struct SDL_Cursor {
 	Point hot;
 };
 
-static SDL_PixelFormat argb8888 = {
-	.format = SDL_PIXELFORMAT_ARGB8888,
-};
-
-static SDL_PixelFormat xrgb8888 = {
-	.format = SDL_PIXELFORMAT_XRGB8888,
-};
-
-static SDL_PixelFormat abgr8888 = {
-	.format = SDL_PIXELFORMAT_ABGR8888,
-};
-
-static SDL_PixelFormat rgb24 = {
-	.format = SDL_PIXELFORMAT_RGB24,
-};
-
 static SDL_Window onewin;
 static SDL_Renderer oneren;
 static Memimage *back;
@@ -47,6 +31,9 @@ static SDL_Cursor *oldcursor, *cursor;
 static int showcursor = SDL_ENABLE;
 static char basepath[PATH_MAX];
 static u32int renddrawcol = DBlack;
+struct {
+	Uint32 r, g, b, a;
+} defmask;
 
 struct npe_sdl npe_sdl = {0};
 
@@ -92,6 +79,114 @@ SDL_SetWindowBordered(SDL_Window *w, SDL_bool flag)
 	USED(w); USED(flag);
 }
 
+static int
+chan2mask(Uint32 chan, Uint32 *rm, Uint32 *gm, Uint32 *bm, Uint32 *am)
+{
+	switch(chan){
+	case ARGB32:
+		*am = 0xFF000000;
+	if(0){
+	case XRGB32:
+		*am = 0x00000000;
+	}
+	case RGB24:
+		*rm = 0x00FF0000;
+		*gm = 0x0000FF00;
+		*bm = 0x000000FF;
+		break;
+	case ABGR32:
+		*am = 0xFF000000;
+	if(0){
+	case XBGR32:
+		*am = 0x00000000;
+	}
+	case BGR24:
+		*bm = 0x00FF0000;
+		*gm = 0x0000FF00;
+		*rm = 0x000000FF;
+		break;
+	default:
+		assert(0);
+	}
+	return 0;
+}
+
+static ulong
+mask2chan(int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
+{
+	USED(gm, bm);
+
+	switch(bpp){
+	case 8:
+		return CMAP8;
+	case 24:
+		if(rm & 0xFF0000)
+			return RGB24;
+		else
+			return BGR24;
+	case 32:
+		if(am == 0){
+			if(rm & 0xFF0000)
+				return XRGB32;
+			else
+				return XBGR32;
+		} else {
+			if(rm & 0xFF0000)
+				return ARGB32;
+			else
+				return XBGR32;
+		}
+	}
+	assert(0);
+	return 0;
+}
+
+static Uint32
+chan2pixel(ulong chan)
+{
+	switch(chan){
+	case ARGB32:
+		return SDL_PIXELFORMAT_ARGB8888;
+	case XRGB32:
+		return SDL_PIXELFORMAT_XRGB8888;
+	case RGB24:
+		return SDL_PIXELFORMAT_RGB24;
+	case ABGR32:
+		return SDL_PIXELFORMAT_ABGR8888;
+	case XBGR32:
+		return SDL_PIXELFORMAT_XBGR8888;
+	case BGR24:
+		return SDL_PIXELFORMAT_BGR24;
+	case CMAP8:
+		return SDL_PIXELFORMAT_INDEX8;
+	}
+	assert(0);
+	return 0;
+}
+
+static ulong
+pixel2chan(Uint32 format)
+{
+	switch(format){
+	case SDL_PIXELFORMAT_ARGB8888:
+		return ARGB32;
+	case SDL_PIXELFORMAT_XRGB8888:
+		return XRGB32;
+	case SDL_PIXELFORMAT_RGB24:
+		return RGB24;
+	case SDL_PIXELFORMAT_ABGR8888:
+		return ABGR32;
+	case SDL_PIXELFORMAT_XBGR8888:
+		return XBGR32;
+	case SDL_PIXELFORMAT_BGR24:
+		return BGR24;
+	case SDL_PIXELFORMAT_INDEX8:
+		return CMAP8;
+	}
+	assert(0);
+	return 0;
+}
+
 int
 SDL_Init(int mask)
 {
@@ -113,7 +208,10 @@ SDL_Init(int mask)
 	npe_sdl.scale = 1;
 	physw = Dx(screen->r);
 	physh = Dy(screen->r);
-
+	if(chan2mask(screen->chan, &defmask.r, &defmask.g, &defmask.b, &defmask.a) < 0){
+		werrstr("SDL_Init: unsupported screen channel");
+		return -1;
+	}
 	return 0;
 err:
 	werrstr("SDL_Init: %r");
@@ -223,17 +321,7 @@ SDL_CreateTexture(SDL_Renderer *, Uint32 format, int, int w, int h)
 	SDL_Texture *t;
 	int dformat;
 
-	switch(format){
-	case SDL_PIXELFORMAT_ARGB8888:
-		dformat = ARGB32;
-		break;
-	case SDL_PIXELFORMAT_XRGB8888:
-		dformat = XRGB32;
-		break;
-	case SDL_PIXELFORMAT_ABGR8888:
-		dformat = ABGR32;
-		break;
-	default:
+	if((dformat = pixel2chan(format)) == 0){
 		werrstr("SDL_CreateTexture: format is not supported");
 		goto err;
 	}
@@ -342,6 +430,14 @@ SDL_RenderClear(SDL_Renderer *)
 }
 
 int
+SDL_RenderFillRect(SDL_Renderer *r, SDL_Rect *rect)
+{
+	/* FIXME */
+	assert(rect == nil);
+	return SDL_RenderClear(r);
+}
+
+int
 SDL_SetRenderDrawColor(SDL_Renderer *, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
 {
 	renddrawcol = r<<24 | g<<16 | b<<8 | a;
@@ -368,40 +464,37 @@ SDL_free(void *p)
 }
 
 SDL_Surface *
-SDL_CreateRGBSurface(Uint32 flags, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
+SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 {
 	SDL_Surface *s;
 	int n;
-	Memimage *i;
+	ulong chan;
 
-	USED(flags, rm, gm, bm, am); /* FIXME flags & masks */
-
+	rm = rm ? rm : defmask.r;
+	gm = gm ? gm : defmask.g;
+	bm = bm ? bm : defmask.b;
+	if((chan = mask2chan(bpp, rm, gm, bm, am)) == 0){
+		werrstr("bad bpp and/or mask");
+		return nil;
+	}
 	n = w*h*bpp/8;
 	if((s = calloc(1, sizeof(*s))) == nil){
 		werrstr("SDL_CreateRGBSurface: memory");
 		return nil;
 	}
-	s->i = i = allocmemimage(Rect(0,0,w,h), screen->chan);
+	s->i = allocmemimage(Rect(0,0,w,h), chan == CMAP8 ? screen->chan : chan);
 	s->format = calloc(1, sizeof(SDL_PixelFormat));
-	switch(bpp){
-	case 32:
-		s->format->format = SDL_PIXELFORMAT_ARGB8888;
-		s->pixels = i->data->bdata;
-		break;
-	case 24:
-		s->format->format = SDL_PIXELFORMAT_RGB24;
-		s->pixels = calloc(1, n);
-		break;
-	case 8:
-		s->format->format = SDL_PIXELFORMAT_INDEX8;
+	s->format->BytesPerPixel = bpp/8;
+	s->format->format = chan2pixel(chan);
+	if(chan == CMAP8){
+		s->i = allocmemimage(Rect(0,0,w,h), screen->chan);
 		s->format->palette = calloc(1, sizeof(SDL_Palette));
 		s->format->palette->ncolors = 256;
 		s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256);
 		s->pixels = calloc(1, n);
-		break;
-	default:
-		werrstr("non supported bpp");
-		return nil;
+	}else{
+		s->i = allocmemimage(Rect(0,0,w,h), chan);
+		s->pixels = ((Memimage*)s->i)->data->bdata;
 	}
 	
 	s->w = w;
@@ -436,27 +529,17 @@ SDL_CreateRGBSurfaceFrom(void *pixels, int w, int h, int bpp, int pitch, Uint32 
 SDL_Surface *
 SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int bpp, Uint32 fmt)
 {
-	SDL_PixelFormat *f;
 	SDL_Surface *s;
+	ulong chan;
+	Uint32 rm, gm, bm, am;
 
-	if(fmt == SDL_PIXELFORMAT_ARGB8888)
-		f = &argb8888;
-	else if(fmt == SDL_PIXELFORMAT_XRGB8888)
-		f = &xrgb8888;
-	else if(fmt == SDL_PIXELFORMAT_RGB24)
-		f = &rgb24;
-	else if(fmt == SDL_PIXELFORMAT_ABGR8888)
-		f = &abgr8888;
-	else{
+	if((chan = pixel2chan(fmt)) == 0){
 		werrstr("SDL_CreateRGBSurfaceWithFormat: FIXME format %8ux not implemented", fmt);
 		return nil;
 	}
-
-	if((s = SDL_CreateRGBSurface(flags, w, h, bpp, 0, 0, 0, 0)) == nil)
+	chan2mask(chan, &rm, &gm, &bm, &am);
+	if((s = SDL_CreateRGBSurface(flags, w, h, bpp, rm, bm, gm, am)) == nil)
 		return nil;
-
-	s->format = f;
-
 	return s;
 }
 
@@ -470,6 +553,7 @@ SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color)
 	switch(dst->format->format){
 	case SDL_PIXELFORMAT_XRGB8888:
 	case SDL_PIXELFORMAT_ARGB8888:
+	case SDL_PIXELFORMAT_XBGR8888:
 	case SDL_PIXELFORMAT_ABGR8888:
 		p = (Uint32*)dst->pixels;
 		for(i = 0; i < dst->n / sizeof(*p); i++)
@@ -491,6 +575,17 @@ SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color)
 	return 0;
 }
 
+SDL_Palette*
+SDL_AllocPalette(int ncolors)
+{
+	SDL_Palette *p;
+
+	p = malloc(sizeof(*p));
+	p->ncolors = ncolors;
+	p->colors = mallocz(sizeof(SDL_Color)*ncolors, 1);
+	return p;
+}
+
 int
 SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors)
 {
@@ -499,6 +594,13 @@ SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcol
 	assert(palette->ncolors >= firstcolor + ncolors);
 	for(i = firstcolor; i < firstcolor + ncolors; i++)
 		palette->colors[i] = colors[i - firstcolor];
+	return 0;
+}
+
+int
+SDL_SetSurfacePalette(SDL_Surface *s, SDL_Palette *palette)
+{
+	s->format->palette = palette;
 	return 0;
 }
 
@@ -519,6 +621,32 @@ syncpalette(SDL_Surface *s)
 	}
 }
 
+static void
+synctopalette(SDL_Surface *s)
+{
+	SDL_Color c, *f;
+	Uint32 *from;
+	int j, k;
+	Memimage *i;
+	SDL_PixelFormat fmt;
+
+	i = s->i;
+	fmt.format = chan2pixel(screen->chan);
+	from = (void*)i->data->bdata;
+	for(j = 0; j < s->n; j++){
+		SDL_GetRGB(from[j], &fmt, &c.r, &c.g, &c.b);
+		for(k = 0; k < s->format->palette->ncolors; k++){
+			f = s->format->palette->colors + k;
+			if(c.r == f->r && c.g == f->g && c.b == f->b)
+				break;
+		}
+		if(k == s->format->palette->ncolors)
+			s->pixels[j] = 0; /* FIXME */
+		else
+			s->pixels[j] = k;
+	}
+}
+
 int
 SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect)
 {
@@ -530,9 +658,10 @@ SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL
 	if(src->format->format == SDL_PIXELFORMAT_INDEX8)
 		syncpalette(src);
 
-	/* FIXME */
-	assert(dst->format->format != SDL_PIXELFORMAT_INDEX8);
 	memimagedraw(dst->i, r2, src->i, ZP, nil, ZP, S);
+
+	if(dst->format->format == SDL_PIXELFORMAT_INDEX8)
+		synctopalette(dst);
 	return 0;
 }
 
@@ -615,10 +744,63 @@ SDL_FreeSurface(SDL_Surface *surface)
 	free(surface);
 }
 
-Uint32
-SDL_MapRGB(SDL_PixelFormat *, Uint8 r, Uint8 g, Uint8 b)
+void
+SDL_GetRGB(Uint32 pixel, SDL_PixelFormat *fmt, Uint8 *r, Uint8 *g, Uint8 *b)
 {
-	return r<<24 | g<<16 | b<<8 | 0xff;
+	SDL_Color *c;
+
+	switch(fmt->format){
+	case SDL_PIXELFORMAT_ARGB8888:
+	case SDL_PIXELFORMAT_XRGB8888:
+	case SDL_PIXELFORMAT_RGB24:
+		*r = pixel>>16;
+		*g = pixel>>8;
+		*b = pixel;
+		break;
+	case SDL_PIXELFORMAT_ABGR8888:
+	case SDL_PIXELFORMAT_XBGR8888:
+	case SDL_PIXELFORMAT_BGR24:
+		*b = pixel>>16;
+		*g = pixel>>8;
+		*r = pixel;
+		break;
+	case SDL_PIXELFORMAT_INDEX8:
+		assert(fmt->palette);
+		assert(pixel < fmt->palette->ncolors);
+		c = fmt->palette->colors + pixel;
+		*r = c->r;
+		*g = c->g;
+		*b = c->b;
+		break;
+	default:
+		assert(0);
+	}
+}
+
+Uint32
+SDL_MapRGB(SDL_PixelFormat *fmt, Uint8 r, Uint8 g, Uint8 b)
+{
+	SDL_Color *c;
+
+	switch(fmt->format){
+	case SDL_PIXELFORMAT_ARGB8888:
+	case SDL_PIXELFORMAT_XRGB8888:
+	case SDL_PIXELFORMAT_RGB24:
+		return 0xff<<24 | r<<16 | g<<8 | b;
+	case SDL_PIXELFORMAT_ABGR8888:
+	case SDL_PIXELFORMAT_XBGR8888:
+	case SDL_PIXELFORMAT_BGR24:
+		return 0xff<<24 | b<<16 | g<<8 | r;
+	case SDL_PIXELFORMAT_INDEX8:
+		assert(fmt->palette);
+		for(c = fmt->palette->colors; c < fmt->palette->colors + fmt->palette->ncolors; c++){
+			if(c->r == r && c->g == g && c->b == b)
+				return c - fmt->palette->colors;
+		}
+	default:
+		assert(0);
+		return 0;
+	}
 }
 
 int
@@ -1028,6 +1210,14 @@ SDL_GetRendererOutputSize(SDL_Renderer *r, int *w, int *h)
 }
 
 void
+SDL_RenderGetViewport(SDL_Renderer *r, SDL_Rect *rect)
+{
+	rect->x = rect->y = 0;
+	rect->w = r->logiw;
+	rect->h = r->logih;
+}
+
+void
 SDL_SetWindowSize(SDL_Window *, int w, int h)
 {
 	int f, n;
@@ -1092,6 +1282,22 @@ SDL_SetWindowPosition(SDL_Window *, int x, int y)
 			npe_sdl.center = addpt(screen->r.min, Pt(Dx(screen->r)/2, Dy(screen->r)/2));
 		}
 	}
+}
+
+int
+SDL_GetDisplayUsableBounds(int displayIndex, SDL_Rect *r)
+{
+	if(displayIndex != 0)
+		return -1;
+
+	if(r == nil)
+		return 0;
+
+	r->x = display->image->r.min.x;
+	r->y = display->image->r.min.y;
+	r->w = Dx(display->image->r);
+	r->h = Dy(display->image->r);
+	return 0;
 }
 
 int
@@ -1200,6 +1406,15 @@ SDL_Renderer *
 SDL_CreateRenderer(SDL_Window *, int, Uint32)
 {
 	return &oneren;
+}
+
+int
+SDL_CreateWindowAndRenderer(int w, int h, Uint32, SDL_Window **win, SDL_Renderer **rend)
+{
+	SDL_SetWindowSize(&onewin, w, h);
+	*win = &onewin;
+	*rend = &oneren;
+	return 0;
 }
 
 int
@@ -1533,7 +1748,7 @@ SDL_CreateMutex(void)
 {
 	SDL_mutex *m;
 
-	m = mallocz(sizeof *m, 1);
+	m = mallocz(sizeof(*m), 1);
 	return m;
 }
 

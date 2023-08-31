@@ -1,6 +1,7 @@
 #include <SDL2/SDL.h>
 #include <sys/stat.h>
 #include <stdint.h>
+#include <string.h>
 #include <tos.h>
 #include <thread.h>
 #include <draw.h>

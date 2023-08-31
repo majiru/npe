@@ -58,6 +58,7 @@ typedef struct SDL_MouseButtonEvent SDL_MouseButtonEvent;
 typedef struct SDL_Keysym SDL_Keysym;
 typedef struct SDL_Event SDL_Event;
 typedef int SDL_eventaction;
+typedef int (*SDL_EventFilter)(void *userdata, SDL_Event *event);
 
 struct SDL_WindowEvent {
 	Uint32	type;
@@ -127,6 +128,7 @@ struct SDL_Event {
 	struct {
 		int x, y;
 		int xrel, yrel;
+		int state;
 	}motion;
 	struct {
 		char text[SDL_TEXTINPUTEVENT_TEXT_SIZE+1];
@@ -145,5 +147,9 @@ int SDL_RegisterEvents(int);
 int SDL_PeepEvents(SDL_Event *events, int numevents, SDL_eventaction action, Uint32 minType, Uint32 maxType);
 Uint32 SDL_GetWindowID(SDL_Window *window);
 void SDL_PumpEvents(void);
+void SDL_SetEventFilter(SDL_EventFilter filter, void *userdata);
+SDL_Scancode SDL_GetScancodeFromKey(SDL_Keycode key);
+Uint8* SDL_GetKeyboardState(int *numkeys);
+char* SDL_GetKeyName(SDL_Keycode key);
 
 #endif

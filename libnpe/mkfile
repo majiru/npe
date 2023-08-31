@@ -62,6 +62,7 @@ OFILES=\
 	strerror.$O\
 	strerror_r.$O\
 	strftime.$O\
+	strlcpy.$O\
 	trunc.$O\
 	unlink.$O\
 	usleep.$O\
