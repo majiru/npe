@@ -16,6 +16,7 @@ OFILES=\
 	acosh.$O\
 	basename.$O\
 	cbrtf.$O\
+	clock_gettime.$O\
 	closedir.$O\
 	dirfd.$O\
 	dirname.$O\
