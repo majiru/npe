@@ -47,6 +47,7 @@ struct stat {
 	uvlong st_size;
 	int st_mode;
 	long st_mtime;
+	long st_atime;
 };
 
 int npe_stat(char *filename, struct stat *buf);

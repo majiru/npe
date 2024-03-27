@@ -15,6 +15,7 @@ npe_fstat(int fd, struct npe_stat *buf)
 
 	buf->st_size = d->length;
 	buf->st_mtime = d->mtime;
+	buf->st_atime = d->atime;
 	buf->st_mode = d->mode & 0777;
 	if(d->mode & DMDIR)
 		buf->st_mode |= S_IFDIR;
