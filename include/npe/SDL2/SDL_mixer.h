@@ -46,6 +46,8 @@ enum {
 	MIX_INIT_MID = 1,
 
 	MIX_DEFAULT_FORMAT = 1,
+
+	SDL_MIX_MAXVOLUME = 100,
 };
 
 #endif
