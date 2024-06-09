@@ -315,8 +315,105 @@ SDL_GetKeyboardState(int *numkeys)
 char*
 SDL_GetKeyName(SDL_Keycode key)
 {
-	USED(key);
-	return ""; /* FIXME */
+	/* upstream quirk: return value is valid only until next call */
+	static char res[64];
+
+	res[0] = res[1] = '\0';
+	if(key >= '0' && key <= '9' || key == '-' || key == '=' || key == '\'')
+		res[0] = key;
+	else if(key == '[' || key == ']' || key == '\\' || key == ';' || key == '/')
+		res[0] = key;
+	else if(key >= 'a' && key <= 'z')
+		res[0] = toupper(key);
+	else if(key >= (KF|1) && key <= (KF|12))
+		snprint(res, sizeof(res), "F%d", key - KF);
+	else if(key == '\n')
+		return "Return";
+	else if(key == Kesc)
+		return "Escape";
+	else if(key == Kbs)
+		return "Backspace";
+	else if(key == '\t')
+		return "Tab";
+	else if(key == ' ')
+		return "Space";
+	else if(key == Kright)
+		return "Right";
+	else if(key == Kleft)
+		return "Left";
+	else if(key == Kup)
+		return "Up";
+	else if(key == Kdown)
+		return "Down";
+	else if(key == Kins)
+		return "Insert";
+	else if(key == Khome)
+		return "Home";
+	else if(key == Kpgup)
+		return "PageUp";
+	else if(key == Kpgdown)
+		return "PageDown";
+	else if(key == Kdel)
+		return "Delete";
+	else if(key == Kend)
+		return "End";
+	else if(key == Kalt)
+		return "Left Alt";
+	else if(key == Kctl)
+		return "Left Ctrl";
+	else if(key == Kmod4)
+		return "Left GUI";
+	else if(key == Kaltgr)
+		return "Right Alt";
+	else if(key == Kshift)
+		return "Left Shift";
+
+	return res;
+}
+
+SDL_Keycode
+SDL_GetKeyFromName(char *name)
+{
+	char *e;
+	long p;
+
+	if(strcmp(name, "Return") == 0) return '\n';
+	if(strcmp(name, "Escape") == 0) return Kesc;
+	if(strcmp(name, "Backspace") == 0) return Kbs;
+	if(strcmp(name, "Tab") == 0) return '\t';
+	if(strcmp(name, "Space") == 0) return ' ';
+	if(strcmp(name, "Right") == 0) return Kright;
+	if(strcmp(name, "Left") == 0) return Kleft;
+	if(strcmp(name, "Up") == 0) return Kup;
+	if(strcmp(name, "Down") == 0) return Kdown;
+	if(strcmp(name, "Insert") == 0) return Kins;
+	if(strcmp(name, "Home") == 0) return Khome;
+	if(strcmp(name, "PageUp") == 0) return Kpgup;
+	if(strcmp(name, "PageDown") == 0) return Kpgdown;
+	if(strcmp(name, "Delete") == 0) return Kdel;
+	if(strcmp(name, "End") == 0) return Kend;
+	if(strcmp(name, "Left Alt") == 0) return Kalt;
+	if(strcmp(name, "Left Ctrl") == 0) return Kctl;
+	if(strcmp(name, "Left GUI") == 0) return Kmod4;
+	if(strcmp(name, "Right Alt") == 0) return Kaltgr;
+	if(strcmp(name, "Left Shift") == 0) return Kshift;
+	if(name[0] == 'F' && name[1] != '\0'){
+		p = strtol(name+1, &e, 10);
+		if(e == name + 1 || p < 1 || p > 12)
+			return SDLK_UNKNOWN;
+		return KF | p;
+	}
+	if(name[0] >= '0' && name[0] <= '9')
+		return name[0];
+	if(name[0] >= 'A' && name[0] <= 'Z')
+		return tolower(name[0]);
+	if(name[0] >= 'a' && name[0] <= 'z')
+		return name[0];
+	if(name[0] == '-' || name[0] == '=' || name[0] == '\'')
+		return name[0];
+	if(name[0] == '[' || name[0] == ']' || name[0] == '\\' || name[0] == ';' || name[0] == '/')
+		return name[0];
+	return SDLK_UNKNOWN;
 }
 
 static void
@@ -362,7 +459,7 @@ kbdproc(void *)
 
 		case 'k':
 			s = buf+1;
-			memset(kbdstate, 0, sizeof kbdstate);
+			memset(kbdstate, 0, sizeof(kbdstate));
 			while(*s){
 				s += chartorune(&r, s);
 				scan = SDL_GetScancodeFromKey(r);
@@ -397,7 +494,7 @@ kbdproc(void *)
 
 		case 'K':
 			s = buf2+1;
-			memset(kbdstate, 0, sizeof kbdstate);
+			memset(kbdstate, 0, sizeof(kbdstate));
 			while(*s){
 				s += chartorune(&r, s);
 				scan = SDL_GetScancodeFromKey(r);

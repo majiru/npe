@@ -179,6 +179,7 @@ int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst,
 int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
 int SDL_LockTexture(SDL_Texture *texture, const SDL_Rect *rect, void **pixels, int *pitch);
 int SDL_UnlockTexture(SDL_Texture *texture);
+int SDL_GetWindowBordersSize(SDL_Window *window, int *top, int *left, int *bot, int *right);
  
 enum {
 	SDL_QUERY = -1,
@@ -194,6 +195,9 @@ enum {
 	SDL_WINDOW_SHOWN = 1<<4,
 	SDL_WINDOW_RESIZABLE = 1<<5,
 	SDL_WINDOW_HIDDEN = 1<<6,
+	SDL_WINDOW_MAXIMIZED = 1<<7,
+	SDL_WINDOW_FULLSCREEN = 1<<8,
+	SDL_WINDOW_BORDERLESS = 1<<9,
 
 	SDL_WINDOWPOS_CENTERED = -1,
 	SDL_WINDOWPOS_UNDEFINED = -2,
@@ -202,6 +206,7 @@ enum {
 	SDL_INIT_AUDIO = 1<<1,
 	SDL_INIT_VIDEO = 1<<2,
 	SDL_INIT_JOYSTICK = 0,
+	SDL_INIT_GAMECONTROLLER = 0,
 
 	SDL_BLENDMODE_NONE = 0,
 	SDL_BLENDMODE_BLEND,
@@ -321,5 +326,18 @@ struct SDL_RendererInfo {
 struct SDL_mutex {
 	Lock l;
 };
+
+typedef enum {
+	SDL_HITTEST_NORMAL,
+	SDL_HITTEST_DRAGGABLE,
+	SDL_HITTEST_RESIZE_TOPLEFT,
+	SDL_HITTEST_RESIZE_TOP,
+	SDL_HITTEST_RESIZE_TOPRIGHT,
+	SDL_HITTEST_RESIZE_RIGHT,
+	SDL_HITTEST_RESIZE_BOTTOMRIGHT,
+	SDL_HITTEST_RESIZE_BOTTOM,
+	SDL_HITTEST_RESIZE_BOTTOMLEFT,
+	SDL_HITTEST_RESIZE_LEFT,
+} SDL_HitTestResult;
 
 #endif

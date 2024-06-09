@@ -151,5 +151,6 @@ void SDL_SetEventFilter(SDL_EventFilter filter, void *userdata);
 SDL_Scancode SDL_GetScancodeFromKey(SDL_Keycode key);
 Uint8* SDL_GetKeyboardState(int *numkeys);
 char* SDL_GetKeyName(SDL_Keycode key);
+SDL_Keycode SDL_GetKeyFromName(char *name);
 
 #endif

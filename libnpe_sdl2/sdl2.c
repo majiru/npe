@@ -134,7 +134,7 @@ mask2chan(int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 			if(rm & 0xFF0000)
 				return ARGB32;
 			else
-				return XBGR32;
+				return ABGR32;
 		}
 	}
 	assert(0);
@@ -1786,4 +1786,18 @@ SDL_GetVersion(SDL_version *v)
 	v->major = 2;
 	v->minor = 24;
 	v->patch = 1;
+}
+
+int
+SDL_GetWindowBordersSize(SDL_Window *, int *t, int *l, int *b, int *r)
+{
+	if(t != nil)
+		*t = Borderwidth;
+	if(l != nil)
+		*l = Borderwidth;
+	if(b != nil)
+		*b = Borderwidth;
+	if(r != nil)
+		*r = Borderwidth;
+	return 0;
 }
