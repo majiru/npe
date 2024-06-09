@@ -5,6 +5,7 @@
 
 enum {
 	ENOENT = 2,
+	EACCES = 13,
 	EINVAL = 22,
 	ERANGE = 34,
 	ENAMETOOLONG = 36,
