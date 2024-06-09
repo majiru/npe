@@ -228,7 +228,6 @@ Mix_PlayMusic(Mix_Music *music, int loops)
 		}
 	}
 	threadexits(nil);
-	return -1;
 }
 
 Mix_Music*
