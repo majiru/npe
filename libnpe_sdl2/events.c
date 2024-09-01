@@ -6,6 +6,7 @@ enum {
 	Ckeytype,
 	Cmouse,
 	Cresize,
+	Cevent,
 	Numchan,
 
 	Rdown = 0,
@@ -17,12 +18,14 @@ static int kmod;
 static Rune rune;
 static Keyboardctl kctl;
 static int quitreq;
+static SDL_Event evt;
 
 static Alt salt[Numchan+1] = {
 	[Ckey] = { nil, &rune, CHANRCV },
 	[Ckeytype] = { nil, nil, CHANNOP },
 	[Cmouse] = { nil, &npe_sdl.m, CHANRCV },
 	[Cresize] = { nil, nil, CHANRCV },
+	[Cevent] = { nil, &evt, CHANRCV },
 	[Numchan] = { nil, nil, CHANNOBLK },
 };
 
@@ -39,6 +42,7 @@ npe_sdl_init_input(void)
 	salt[Ckeytype].c = chancreate(sizeof(int), 20);
 	salt[Cmouse].c = chancreate(sizeof(Mouse), 20);
 	salt[Cresize].c = npe_sdl.mctl->resizec;
+	salt[Cevent].c = chancreate(sizeof(SDL_Event), 20);
 	kctl.c = salt[Ckey].c; /* for enter() */
 
 	if(salt[Ckey].c == nil || salt[Ckeytype].c == nil || salt[Cmouse].c == nil)
@@ -69,19 +73,24 @@ SDL_EventState(Uint32, int)
 	return 0;
 }
 
-int
-SDL_RegisterEvents(int)
+Uint32
+SDL_RegisterEvents(int n)
 {
-	/* FIXME this will need implementation if SDL_PushEvent is */
-	return -1;
+	static Uint32 userevent = 0x1000;
+	Uint32 u;
+
+	if(userevent+n > 0x2000 || n < 0)
+		u = (Uint32)-1;
+	else
+		u = userevent += n;
+
+	return u;
 }
 
 int
 SDL_PushEvent(SDL_Event *event)
 {
-	/* FIXME does it matter? */
-	USED(event);
-	return -1;
+	return send(salt[Cevent].c, event) > 0 ? 1 : -1;
 }
 
 int
@@ -209,6 +218,10 @@ SDL_PollEvent(SDL_Event *e)
 		e->window.event = SDL_WINDOWEVENT_EXPOSED;
 		e->window.windowID = 1; //TODO more then one?
 		goto Filter;
+
+	case Cevent:
+		memcpy(e, &evt, sizeof(*e));
+		goto Filter;
 	}
 
 	return 0;
@@ -223,9 +236,14 @@ int
 SDL_WaitEvent(SDL_Event *e)
 {
 	int r;
+	SDL_Event ee;
 
 	salt[Numchan].op = CHANEND;
-	r = SDL_PollEvent(e);
+	if(e == nil){
+		r = SDL_PollEvent(&ee);
+		SDL_PushEvent(&ee);
+	} else
+		r = SDL_PollEvent(e);
 	salt[Numchan].op = CHANNOBLK;
 
 	return r;
