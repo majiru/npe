@@ -52,6 +52,8 @@ OFILES=\
 	mkstemp.$O\
 	mktime.$O\
 	opendir.$O\
+	pclose.$O\
+	popen.$O\
 	readdir.$O\
 	realpath.$O\
 	rename.$O\
