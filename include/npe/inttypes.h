@@ -7,8 +7,12 @@
 #define CHAR_BIT 8
 #endif
 
+#define PRId32 "d"
+#define PRIu32 "u"
+#define PRIi32 PRId32
+#define PRIx32 "x"
 #define PRId64 "lld"
-#define PRIu64 "llud"
+#define PRIu64 "llu"
 #define PRIi64 PRId64
 #define PRIx64 "llx"
 #define PRIdPTR "p"
