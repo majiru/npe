@@ -2,13 +2,7 @@
 
 #include <SDL2/SDL_mixer.h>
 
-int audiofd = -1;
-int musicpipe[2] = {-1, -1};
-
 static int forkerpid = -1;
-static int audiopid = -1;
-
-void musicproc(void *);
 
 static int musicvol = 128;
 static int musicpaused = 0;
@@ -124,9 +118,6 @@ Mix_FreeChunk(Mix_Chunk *c)
 void
 Mix_CloseAudio(void)
 {
-	if(audiopid > 0)
-		postnote(PNPROC, audiopid, "quit");
-	audiopid = -1;
 }
 
 int
@@ -142,11 +133,6 @@ Mix_Init(int flags)
 		sysfatal("exec: %r\n");
 	}
 	waitpid();
-	pipe(musicpipe);
-	if(fork() == 0){
-		musicproc(nil);
-		sysfatal("exec musicproc: %r");
-	}
 	return flags;
 }
 
@@ -209,12 +195,9 @@ Mix_PlayMusic(Mix_Music *music, int loops)
 
 	n = loops;
 	while(loops == -1 || n-- > 0){
-		switch(rfork(RFPROC|RFFDG)){
+		switch(rfork(RFPROC|RFCFDG)){
 		case 0:
-			dup(musicpipe[1], 1);
-			close(musicpipe[1]);
-			close(musicpipe[0]);
-			execl("/bin/games/midi", "midi", "-c", music->loc, nil);
+			execl("/bin/play", "play", music->loc, nil);
 			sysfatal("exec: %r");
 			break;
 		default:
@@ -260,25 +243,4 @@ Mix_LoadMUS_RW(SDL_RWops *src, int freesrc)
 	if(freesrc)
 		SDL_RWclose(src);
 	return m;
-}
-
-void
-musicproc(void *)
-{
-	int fd;
-	static char buf[8192];
-	int n;
-
-	fd = open("/dev/audio", OWRITE);
-	if(fd < 0)
-		sysfatal("musicproc: %r");
-
-	close(musicpipe[1]);
-	threadsetname("musicproc");
-	for(;;){
-		n = read(musicpipe[0], buf, sizeof buf);
-		if(n < 0)
-			threadexits(nil);
-		write(fd, buf, n);
-	}
 }
