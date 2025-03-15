@@ -3,6 +3,14 @@
 
 #pragma lib "libnpe_pthread.a"
 
+#ifndef nil
+#include <u.h>
+#endif
+#ifndef nelem
+#include <libc.h>
+#include <thread.h>
+#endif
+
 typedef struct pthread_attr_t pthread_attr_t;
 typedef struct pthread_cond_t pthread_cond_t;
 typedef struct pthread_mutex_t pthread_mutex_t;
@@ -10,11 +18,24 @@ typedef struct pthread_once_t pthread_once_t;
 typedef uintptr pthread_t;
 
 #pragma incomplete pthread_attr_t
-#pragma incomplete pthread_cond_t
-#pragma incomplete pthread_mutex_t
-#pragma incomplete pthread_once_t
 
+struct pthread_cond_t {
+	Rendez;
+	QLock lock;
+};
+
+struct pthread_once_t {
+	QLock;
+	int done;
+};
+
+struct pthread_mutex_t {
+	QLock;
+};
+
+#define PTHREAD_COND_INITIALIZER {0}
 #define PTHREAD_ONCE_INIT {0}
+#define PTHREAD_MUTEX_INITIALIZER {0}
 
 int pthread_create(pthread_t *pt, pthread_attr_t *attr, void *(*f)(void *), void *arg);
 int pthread_join(pthread_t thread, void **retval);
