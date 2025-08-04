@@ -31,14 +31,48 @@ typedef struct SDL_Point SDL_Point;
 typedef int SDL_RendererFlip;
 typedef struct SDL_DisplayMode SDL_DisplayMode;
 typedef int SDL_SystemCursor;
-typedef union SDL_Color SDL_Color;
+typedef struct SDL_Color SDL_Color;
 typedef struct SDL_Palette SDL_Palette;
 typedef struct SDL_RendererInfo SDL_RendererInfo;
 typedef struct SDL_mutex SDL_mutex;
 
+struct SDL_Rect {
+	int x, y, w, h;
+};
+
+struct SDL_Color {
+    Uint8 r;
+    Uint8 g;
+    Uint8 b;
+    Uint8 a;
+};
+
+struct SDL_Palette {
+	int ncolors;
+	SDL_Color *colors;
+};
+
+struct SDL_PixelFormat {
+	SDL_Palette *palette;
+	int format;
+	int BytesPerPixel;
+};
+
+struct SDL_Surface {
+	SDL_PixelFormat *format;
+	SDL_Rect clip_rect;
+	Uint32 flags;
+	Uint32 key;
+	int keyset;
+	int w, h;
+	int pitch;
+	int n;
+	void *i;
+	uchar *pixels;
+};
+
 #pragma incomplete SDL_Cursor
 #pragma incomplete SDL_Renderer
-#pragma incomplete SDL_Surface
 #pragma incomplete SDL_Texture
 #pragma incomplete SDL_Window
 
@@ -116,6 +150,9 @@ void SDL_WarpMouseInWindow(SDL_Window *window, int x, int y);
 void SDL_RenderGetScale(SDL_Renderer *renderer, float *scaleX, float *scaleY);
 void SDL_GetWindowSize(SDL_Window *window, int *w, int *h);
 void SDL_GetWindowPosition(SDL_Window *window, int *x, int *y);
+void SDL_SetWindowMinimumSize(SDL_Window *window, int min_w, int min_h);
+Uint32 SDL_GetWindowPixelFormat(SDL_Window *window);
+SDL_bool SDL_PixelFormatEnumToMasks(Uint32 format, int *bpp, Uint32 *Rmask, Uint32 *Gmask, Uint32 *Bmask, Uint32 *Amask);
 Uint32 SDL_GetMouseState(int *x, int *y);
 SDL_bool SDL_IsTextInputActive(void);
 void SDL_StartTextInput(void);
@@ -135,6 +172,7 @@ void SDL_DestroyTexture(SDL_Texture *texture);
 void SDL_DestroyRenderer(SDL_Renderer *renderer);
 void SDL_DestroyWindow(SDL_Window *window);
 int SDL_GetDisplayUsableBounds(int displayIndex, SDL_Rect *rect);
+int SDL_GetDisplayBounds(int displayIndex, SDL_Rect *rect);
 int SDL_GetDesktopDisplayMode(int displayIndex, SDL_DisplayMode *mode);
 void SDL_SetWindowTitle(SDL_Window *window, char *title);
 int SDL_SetTextureBlendMode(SDL_Texture *texture, SDL_BlendMode blendMode);
@@ -148,6 +186,7 @@ SDL_Texture *SDL_CreateTexture(SDL_Renderer *renderer, Uint32 format, int access
 void SDL_EnableScreenSaver(void);
 Uint32 SDL_GetTicks(void);
 int SDL_GetRendererOutputSize(SDL_Renderer *renderer, int *w, int *h);
+int SDL_GetRendererInfo(SDL_Renderer *renderer, SDL_RendererInfo *info);
 void SDL_RenderGetViewport(SDL_Renderer *rebderer, SDL_Rect *rect);
 int SDL_SaveBMP(SDL_Surface *s, const char *file);
 void SDL_ClearError(void);
@@ -164,6 +203,7 @@ int SDL_GetNumDisplayModes(int displayIndex);
 void SDL_ShowWindow(SDL_Window *w);
 int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
 int SDL_GetNumVideoDisplays(void);
+int SDL_SetRenderTarget(SDL_Renderer *renderer, SDL_Texture *texture);
 void SDL_SetModState(SDL_Keymod modstate);
 SDL_mutex* SDL_CreateMutex(void);
 void SDL_DestroyMutex(SDL_mutex*);
@@ -176,10 +216,14 @@ SDL_Palette *SDL_AllocPalette(int ncolors);
 int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
 int SDL_SetSurfacePalette(SDL_Surface *s, SDL_Palette *palette);
 int SDL_BlitSurface(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
+int SDL_LowerBlit(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
 int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, const SDL_Rect *dstrect);
 int SDL_LockTexture(SDL_Texture *texture, const SDL_Rect *rect, void **pixels, int *pitch);
 int SDL_UnlockTexture(SDL_Texture *texture);
 int SDL_GetWindowBordersSize(SDL_Window *window, int *top, int *left, int *bot, int *right);
+
+#define SDL_min(x, y) (((x) < (y)) ? (x) : (y))
+#define SDL_max(x, y) (((x) > (y)) ? (x) : (y))
  
 enum {
 	SDL_QUERY = -1,
@@ -231,6 +275,7 @@ enum {
 	SDL_TEXTUREACCESS_TARGET = 0,
 	SDL_RENDERER_ACCELERATED = 0,
 	SDL_RENDERER_PRESENTVSYNC = 0,
+	SDL_RENDERER_TARGETTEXTURE = 0x8,
 	SDL_INIT_NOPARACHUTE = 0,
 	SDL_RENDERER_SOFTWARE = 0,
 	SDL_SWSURFACE = 0,
@@ -278,45 +323,11 @@ struct SDL_Point {
 	int x, y;
 };
 
-struct SDL_Rect {
-	int x, y, w, h;
-};
-
-struct SDL_Surface {
-	SDL_PixelFormat *format;
-	SDL_Rect clip_rect;
-	Uint32 flags;
-	Uint32 key;
-	int keyset;
-	int w, h;
-	int pitch;
-	int n;
-	void *i;
-	uchar *pixels;
-};
-
 struct SDL_DisplayMode {
 	int format;
 	int w;
 	int h;
 	int refresh_rate;
-};
-
-union SDL_Color {
-	struct {
-		Uint8 r, g, b, a;
-	};
-};
-
-struct SDL_Palette {
-	int ncolors;
-	SDL_Color *colors;
-};
-
-struct SDL_PixelFormat {
-	SDL_Palette *palette;
-	int format;
-	int BytesPerPixel;
 };
 
 struct SDL_RendererInfo {

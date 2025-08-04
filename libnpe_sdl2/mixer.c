@@ -244,3 +244,46 @@ Mix_LoadMUS_RW(SDL_RWops *src, int freesrc)
 		SDL_RWclose(src);
 	return m;
 }
+
+// https://wiki.libsdl.org/SDL2_mixer/Mix_AllocateChannels
+int
+Mix_AllocateChannels(int numchans)
+{
+	USED(numchans);
+	return 0;
+}
+
+// https://wiki.libsdl.org/SDL2_mixer/Mix_SetPanning
+int
+Mix_SetPanning(int channel, Uint8 left, Uint8 right)
+{
+	USED(channel, left, right);
+	return 0;
+}
+
+// https://wiki.libsdl.org/SDL2_mixer/Mix_HookMusic
+void
+Mix_HookMusic(Mix_MixCallback mix_func, void *arg)
+{
+	USED(mix_func, arg);
+}
+
+int
+Mix_QuerySpec(int *frequency, Uint16 *format, int *channels)
+{
+	if(frequency != nil)
+		*frequency = 44100;
+	if(format != nil)
+		*format = AUDIO_S16LSB;
+	if(channels != nil)
+		*channels = 2;
+	return 0;
+}
+
+// https://wiki.libsdl.org/SDL2_mixer/Mix_Playing
+int
+Mix_Playing(int channel)
+{
+	USED(channel);
+	return 0;
+}

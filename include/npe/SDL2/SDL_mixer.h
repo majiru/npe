@@ -20,6 +20,7 @@ typedef struct Mix_Music {
 
 typedef void (*Mix_EffectFunc_t)(int chan, void *stream, int len, void *udata);
 typedef void (*Mix_EffectDone_t)(int chan, void *udata);
+typedef void (*Mix_MixCallback)(void *udata, Uint8 *stream, int len);
 
 int Mix_OpenAudio(int,Uint16,int,int);
 char* Mix_GetError(void);
@@ -41,6 +42,11 @@ int Mix_HaltMusic(void);
 int Mix_PlayMusic(Mix_Music *music, int loops);
 Mix_Music* Mix_LoadMUS_RW(SDL_RWops *src, int freesrc);
 Mix_Music* Mix_LoadMUS(char *filename);
+int Mix_SetPanning(int channel, Uint8 left, Uint8 right);
+int Mix_Playing(int channel);
+int Mix_QuerySpec(int *frequency, Uint16 *format, int *channels);
+int Mix_AllocateChannels(int numchans);
+void Mix_HookMusic(Mix_MixCallback mix_func, void *arg);
 
 enum {
 	MIX_INIT_MID = 1,
@@ -48,6 +54,7 @@ enum {
 	MIX_DEFAULT_FORMAT = 1,
 
 	SDL_MIX_MAXVOLUME = 100,
+	MIX_MAX_VOLUME = SDL_MIX_MAXVOLUME,
 };
 
 #endif

@@ -52,4 +52,20 @@ SDL_AudioDeviceID SDL_OpenAudioDevice(char *, int, SDL_AudioSpec *, SDL_AudioSpe
 void SDL_PauseAudioDevice(SDL_AudioDeviceID, SDL_bool);
 void SDL_CloseAudioDevice(SDL_AudioDeviceID);
 
+void SDL_PauseAudio(int pause_on);
+
+typedef Uint16 SDL_AudioFormat;
+typedef struct SDL_AudioCVT SDL_AudioCVT;
+struct SDL_AudioCVT
+{
+	SDL_AudioFormat src_format;
+	SDL_AudioFormat dst_format;
+	Uint8 *buf;
+	int len;
+	int len_mult;
+};
+
+int SDL_BuildAudioCVT(SDL_AudioCVT *cvt, SDL_AudioFormat src_format, Uint8 src_channels, int src_rate, SDL_AudioFormat dst_format, Uint8 dst_channels, int dst_rate);
+int SDL_ConvertAudio(SDL_AudioCVT *cvt);
+
 #endif

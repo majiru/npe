@@ -122,6 +122,12 @@ SDL_PauseAudioDevice(SDL_AudioDeviceID id, SDL_bool pause)
 	}
 }
 
+void
+SDL_PauseAudio(int pause_on)
+{
+	SDL_PauseAudioDevice(1, pause_on);
+}
+
 static int
 convspec(SDL_AudioSpec *s, char *spec, int n)
 {
@@ -142,6 +148,24 @@ convspec(SDL_AudioSpec *s, char *spec, int n)
 		ssz = fmts[s->format].ssz;
 
 	return ssz;
+}
+
+// https://wiki.libsdl.org/SDL2/SDL_ConvertAudio
+int
+SDL_ConvertAudio(SDL_AudioCVT *cvt)
+{
+	USED(cvt);
+	return 0;
+}
+
+// https://wiki.libsdl.org/SDL2/SDL_BuildAudioCVT
+int
+SDL_BuildAudioCVT(SDL_AudioCVT *cvt, SDL_AudioFormat src_format, Uint8 src_channels, int src_rate, SDL_AudioFormat dst_format, Uint8 dst_channels, int dst_rate)
+{
+	USED(cvt);
+	USED(src_format, src_channels, src_rate);
+	USED(dst_format, dst_channels, dst_rate);
+	return 0;
 }
 
 static void
