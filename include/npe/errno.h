@@ -10,6 +10,7 @@ enum {
 	EINVAL = 22,
 	ERANGE = 34,
 	ENAMETOOLONG = 36,
+	EDOM = 1000,
 };
 
 extern int errno;
