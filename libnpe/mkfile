@@ -15,6 +15,7 @@ OFILES=\
 	_parg.$O\
 	acosh.$O\
 	basename.$O\
+	bsearch.$O\
 	cbrtf.$O\
 	clock_gettime.$O\
 	closedir.$O\
