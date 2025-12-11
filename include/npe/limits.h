@@ -13,6 +13,10 @@
 #define SCHAR_MAX 0x7f
 #endif
 
+#ifndef UCHAR_MAX
+#define UCHAR_MAX 0xff
+#endif
+
 #ifndef INT8_MAX
 #define INT8_MAX 0x7f
 #endif
@@ -87,6 +91,10 @@
 
 #ifndef ULLONG_MAX
 #define ULLONG_MAX	0xffffffffffffffffULL
+#endif
+
+#ifndef INT8_MIN
+#define INT8_MIN (-INT8_MAX-1)
 #endif
 
 #ifndef INT16_MIN

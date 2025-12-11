@@ -14,6 +14,7 @@ struct div_t
 #define RAND_MAX 32767
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
+#define MB_CUR_MAX UTFmax
 
 int setenv(char *name, char *value, int overwrite);
 char *realpath(char *path, char *buffer);
