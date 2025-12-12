@@ -17,6 +17,7 @@ struct div_t
 #define MB_CUR_MAX UTFmax
 
 int setenv(char *name, char *value, int overwrite);
+int unsetenv(char *name);
 char *realpath(char *path, char *buffer);
 int mkstemp(char *t);
 div_t div(int n, int d);

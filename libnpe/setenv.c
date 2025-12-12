@@ -13,3 +13,16 @@ setenv(char *name, char *value, int overwrite)
 
 	return putenv(name, value);
 }
+
+int
+unsetenv(char *name)
+{
+	char ename[100];
+	if(name[0]=='\0' || strcmp(name, ".")==0 || strcmp(name, "..")==0 || strchr(name, '/')!=nil
+	|| strlen(name) >= sizeof(ename)-5){
+		werrstr("bad env name: %s", name);
+		return -1;
+	}
+	snprint(ename, sizeof(ename), "/env/%s", name);
+	return remove(ename);
+}
