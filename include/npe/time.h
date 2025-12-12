@@ -38,5 +38,6 @@ struct tm *npe_gmtime(time_t *timep);
 size_t strftime(char *s, size_t max, const char *format, const struct tm *tm);
 time_t mktime(struct tm *tm);
 int clock_gettime(clockid_t clockid, struct timespec *tp);
+int nanosleep(struct timespec *req, struct timespec *rem);
 
 #endif

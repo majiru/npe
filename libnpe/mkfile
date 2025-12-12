@@ -52,6 +52,7 @@ OFILES=\
 	mkdir.$O\
 	mkstemp.$O\
 	mktime.$O\
+	nanosleep.$O\
 	opendir.$O\
 	pclose.$O\
 	popen.$O\
