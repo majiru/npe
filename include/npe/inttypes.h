@@ -11,10 +11,12 @@
 #define PRIu32 "u"
 #define PRIi32 PRId32
 #define PRIx32 "x"
+#define PRIo64 "llo"
 #define PRId64 "lld"
 #define PRIu64 "llu"
 #define PRIi64 PRId64
 #define PRIx64 "llx"
+#define PRIX64 "llX"
 #define PRIdPTR "p"
 #define PRIuPTR "p"
 
