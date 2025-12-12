@@ -43,11 +43,19 @@ typedef unsigned useconds_t;
 #define stat npe_stat
 #define fstat npe_fstat
 
+typedef int mode_t;
+
 struct stat {
 	uvlong st_size;
-	int st_mode;
+	mode_t st_mode;
 	long st_mtime;
 	long st_atime;
+	long st_ctime;
+	int st_dev, st_ino;
+	int st_nlink;
+	int st_uid, st_gid;
+	int st_rdev;
+	int st_blocks, st_blksize;
 };
 
 int npe_stat(char *filename, struct stat *buf);
