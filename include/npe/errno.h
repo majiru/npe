@@ -5,6 +5,7 @@
 
 enum {
 	ENOENT = 2,
+	EEXIST = 8,
 	EACCES = 13,
 	EISDIR = 14,
 	EINVAL = 22,
