@@ -13,6 +13,9 @@ npe_stat(char *filename, struct npe_stat *buf)
 		return -1;
 	}
 
+	memset(buf, 0, sizeof(*buf));
+	buf->st_dev = d->type;
+	buf->st_rdev = d->dev;
 	buf->st_size = d->length;
 	buf->st_mtime = d->mtime;
 	buf->st_atime = d->atime;
