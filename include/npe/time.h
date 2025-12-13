@@ -27,6 +27,7 @@ struct timespec {
 enum {
 	CLOCK_REALTIME,
 	CLOCK_MONOTONIC,
+	CLOCK_PROCESS_CPUTIME_ID,
 };
 
 #include <sys/time.h>

@@ -11,6 +11,8 @@ clock_gettime(clockid_t clockid, struct timespec *tp)
 		t = nsec();
 	else if(clockid == CLOCK_MONOTONIC)
 		t = npe_nanosec();
+	else if(clockid == CLOCK_PROCESS_CPUTIME_ID)
+		t = (uvlong)(times(nil)) * 1000;
 	else{
 		errno = EINVAL;
 		return -1;
