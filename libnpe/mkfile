@@ -43,6 +43,7 @@ OFILES=\
 	isatty.$O\
 	isinf.$O\
 	isnormal.$O\
+	kill.$O\
 	ldexpf.$O\
 	log1p.$O\
 	localtime.$O\
@@ -68,10 +69,12 @@ OFILES=\
 	strerror_r.$O\
 	strftime.$O\
 	strlcpy.$O\
+	system.$O\
 	trunc.$O\
 	unlink.$O\
 	usleep.$O\
 	utime.$O\
+	wait.$O\
 
 UPDATE=\
 	mkfile\

@@ -9,6 +9,7 @@ enum {
 	/* all are treated as SIGSEGV */
 	SIGINT = 2,
 	SIGILL = 4,
+	SIGKILL = 7,
 	SIGABRT = 6,
 	SIGFPE = 8,
 	SIGSEGV = 11,

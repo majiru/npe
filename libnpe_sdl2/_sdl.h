@@ -10,6 +10,7 @@
 #include <cursor.h>
 #include <plumb.h>
 #include "_npe.h"
+#undef waitpid
 
 struct npe_sdl {
 	Mousectl *mctl;

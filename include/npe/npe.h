@@ -52,6 +52,12 @@ char *npe_getenv(char *s);
 #pragma lib "libthread.a"
 #endif
 
+typedef int pid_t;
+#define WNOHANG 0x1
+#define waitpid npe_waitpid
+int npe_waitpid(int wpid, int *status, int options);
+int kill(int pid, int sig);
 extern void (*exit)(int);
+int system(const char *);
 
 #endif
