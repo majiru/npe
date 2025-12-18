@@ -153,6 +153,7 @@ void SDL_GetWindowPosition(SDL_Window *window, int *x, int *y);
 void SDL_SetWindowMinimumSize(SDL_Window *window, int min_w, int min_h);
 Uint32 SDL_GetWindowPixelFormat(SDL_Window *window);
 SDL_bool SDL_PixelFormatEnumToMasks(Uint32 format, int *bpp, Uint32 *Rmask, Uint32 *Gmask, Uint32 *Bmask, Uint32 *Amask);
+Uint32 SDL_GetRelativeMouseState(int *x, int *y);
 Uint32 SDL_GetMouseState(int *x, int *y);
 SDL_bool SDL_IsTextInputActive(void);
 void SDL_StartTextInput(void);

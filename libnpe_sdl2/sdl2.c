@@ -1187,6 +1187,7 @@ SDL_RenderPresent(SDL_Renderer *rend)
 			clipr.max = addpt(clipr.min, oldcursor->i->r.max);
 			combinerect(&clipr, r);
 			replclipr(screen, 0, clipr);
+			npe_sdl.om.xy = npe_sdl.m.xy;
 		}
 	}
 	while(screen == nil && getwindow(display, Refnone) != 1)
@@ -1195,7 +1196,6 @@ SDL_RenderPresent(SDL_Renderer *rend)
 	if(cursor != nil && showcursor)
 		draw(screen, r, cursor->i, cursor->m, ZP);
 	npe_sdl.mredraw = 0;
-	npe_sdl.om.xy = npe_sdl.m.xy;
 	oldcursor = cursor;
 
 	flushimage(display, 1);
@@ -1842,6 +1842,20 @@ int
 SDL_GetRelativeMouseMode(void)
 {
 	return npe_sdl.mgrab;
+}
+
+Uint32
+SDL_GetRelativeMouseState(int *x, int *y)
+{
+	Uint32 b;
+
+	b = SDL_GetGlobalMouseState(nil, nil);
+	if(x != nil)
+		*x = npe_sdl.Δ.x;
+	if(y != nil)
+		*y = npe_sdl.Δ.y;
+	npe_sdl.Δ = ZP;
+	return b;
 }
 
 SDL_mutex*

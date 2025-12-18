@@ -174,6 +174,11 @@ SDL_PollEvent(SDL_Event *e)
 
 		if(!eqpt(npe_sdl.m.xy, npe_sdl.om.xy)){
 			npe_sdl.mredraw = 1;
+			if(npe_sdl.mgrab){
+				npe_sdl.Δ.x += npe_sdl.m.xy.x - npe_sdl.om.xy.x;
+				npe_sdl.Δ.y += npe_sdl.m.xy.y - npe_sdl.om.xy.y;
+				npe_sdl.om.xy = npe_sdl.m.xy;
+			}
 			if(npe_sdl.m.buttons == npe_sdl.om.buttons){
 				e->type = SDL_MOUSEMOTION;
 				e->motion.state = npe_sdl.m.buttons;
@@ -545,12 +550,15 @@ mouseproc(void *)
 	Mouse m;
 	for(;;){
 		recv(npe_sdl.mctl->c, &m);
+		send(salt[Cmouse].c, &m);
 		if(npe_sdl.mgrab == SDL_TRUE){
 			if(!ptinrect(m.xy, npe_sdl.grabout)){
 				moveto(npe_sdl.mctl, npe_sdl.center);
+				/* both events need to be pushed to make sure that the
+				 * next delta makes sense; this one is discarded */
 				m.xy = Pt(-1,-1);
+				send(salt[Cmouse].c, &m);
 			}
 		}
-		send(salt[Cmouse].c, &m);
 	}
 }

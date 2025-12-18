@@ -18,6 +18,7 @@ struct npe_sdl {
 	Point center;
 	int mgrab;
 	Mouse m, om;
+	Point Δ;
 	int hints;
 	int mredraw;
 	int fullredraw;
