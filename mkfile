@@ -5,6 +5,8 @@ LIBS=\
 	libnpe_portmidi\
 	libnpe_pthread\
 	libnpe_sdl2\
+	libnpe_sdl3\
+	libnpe_rtmidi\
 
 default:VQ:
 	mk all

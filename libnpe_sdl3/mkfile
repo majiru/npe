@@ -1,0 +1,33 @@
+</$objtype/mkfile
+
+LIB=/$objtype/lib/libnpe_sdl3.a
+CFLAGS=$CFLAGS -p -I/sys/include/npe -I../libnpe -D__plan9__ -D__${objtype}__
+
+HFILES=\
+	_sdl.h\
+
+OFILES=\
+	audio.$O\
+	cursor.$O\
+	events.$O\
+	gamepad.$O\
+	iostream.$O\
+	log.$O\
+	mutex.$O\
+	pixels.$O\
+	render.$O\
+	scale.$O\
+	sdl3.$O\
+	surface.$O\
+	texture.$O\
+	threads.$O\
+	window.$O\
+
+# FIXME: ???
+UPDATE=\
+	mkfile\
+	$HFILES\
+	${OFILES:%.$O=%.c}\
+	${LIB:/$objtype/%=/386/%}\
+
+</sys/src/cmd/mksyslib
