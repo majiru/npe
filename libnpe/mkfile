@@ -13,6 +13,7 @@ OFILES=\
 	_main.$O\
 	_npe.$O\
 	_parg.$O\
+	abs.$O\
 	acosh.$O\
 	basename.$O\
 	bsearch.$O\
@@ -28,6 +29,7 @@ OFILES=\
 	exp2.$O\
 	fmax.$O\
 	fstatat.$O\
+	ftruncate.$O\
 	fts_children.$O\
 	fts_close.$O\
 	fts_open.$O\
@@ -69,6 +71,8 @@ OFILES=\
 	strerror_r.$O\
 	strftime.$O\
 	strlcpy.$O\
+	strnlen.$O\
+	strtok.$O\
 	system.$O\
 	trunc.$O\
 	unlink.$O\

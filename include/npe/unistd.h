@@ -61,6 +61,7 @@ struct stat {
 int npe_stat(char *filename, struct stat *buf);
 int npe_fstat(int fd, struct stat *buf);
 int fstatat(int dirfd, char *path, struct stat *buf, int flags);
+int ftruncate(int fd, off_t length);
 int unlink(char *path);
 int access(char *name, int mode);
 void usleep(useconds_t us);

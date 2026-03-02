@@ -22,6 +22,8 @@ char *realpath(char *path, char *buffer);
 int mkstemp(char *t);
 div_t div(int n, int d);
 
+long long llabs(long long);
+
 void *bsearch(const void *key, const void *base, size_t nmemb, size_t size,
 		int (*compar)(const void*, const void*));
 

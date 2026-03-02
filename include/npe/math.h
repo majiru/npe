@@ -32,6 +32,8 @@ float npe_nan(void);
 #define powf pow
 #define sqrtf sqrt
 
+#define	sqrtl sqrt
+
 double exp2(double);
 #define exp2f exp2
 
