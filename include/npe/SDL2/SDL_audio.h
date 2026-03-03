@@ -40,6 +40,7 @@ struct SDL_AudioSpec {
 	int format;
 	int channels;
 	int samples;
+	uint size;
 };
 
 char *SDL_GetAudioDeviceName(int, SDL_bool);
@@ -51,6 +52,7 @@ void SDL_UnlockAudioDevice(SDL_AudioDeviceID);
 SDL_AudioDeviceID SDL_OpenAudioDevice(char *, int, SDL_AudioSpec *, SDL_AudioSpec *, u32int);
 void SDL_PauseAudioDevice(SDL_AudioDeviceID, SDL_bool);
 void SDL_CloseAudioDevice(SDL_AudioDeviceID);
+void SDL_CloseAudio(void);
 
 void SDL_PauseAudio(int pause_on);
 

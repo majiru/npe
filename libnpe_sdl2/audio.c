@@ -222,6 +222,7 @@ SDL_OpenAudioDevice(char *dev, int rec, SDL_AudioSpec *want, SDL_AudioSpec *have
 		werrstr("memory");
 		goto err;
 	}
+	have->size = a->bufsz;
 
 	a->paused = 1;
 	a->pid = -1;
@@ -298,4 +299,10 @@ again:
 		if(pid != a->pidconv)
 			goto again;
 	}
+}
+
+void
+SDL_CloseAudio(void)
+{
+	SDL_CloseAudioDevice(1);
 }
