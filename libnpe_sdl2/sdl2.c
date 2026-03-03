@@ -1047,6 +1047,11 @@ SDL_GL_GetDrawableSize(SDL_Window *, int *w, int *h)
 }
 
 void
+SDL_GL_SetAttribute(int, int)
+{
+}
+
+void
 SDL_GetWindowPosition(SDL_Window *, int *x, int *y)
 {
 	*x = screen->r.min.x;
@@ -1268,6 +1273,15 @@ SDL_GetWindowFlags(SDL_Window *)
 {
 	/* FIXME is this correct? */
 	return SDL_WINDOW_INPUT_FOCUS;
+}
+
+void
+SDL_RenderGetLogicalSize(SDL_Renderer *r, int *w, int *h)
+{
+	if(w != nil)
+		*w = r->logiw;
+	if(h != nil)
+		*h = r->logih;
 }
 
 int
