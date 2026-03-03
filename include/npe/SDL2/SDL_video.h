@@ -1,6 +1,25 @@
 #ifndef _npe_SDL_video_h_
 #define _npe_SDL_video_h_
 
+enum{
+	SDL_GL_CONTEXT_PROFILE_CORE = 0,
+	SDL_GL_CONTEXT_PROFILE_COMPATIBILITY,
+	SDL_GL_CONTEXT_PROFILE_ES,
+	SDL_GL_CONTEXT_PROFILE_MASK = 0x3,	/* mutually exclusive flags */
+
+	SDL_GL_RED_SIZE,
+	SDL_GL_GREEN_SIZE,
+	SDL_GL_BLUE_SIZE,
+	SDL_GL_ALPHA_SIZE,
+	SDL_GL_DEPTH_SIZE,
+	SDL_GL_STENCIL_SIZE,
+	SDL_GL_BUFFER_SIZE,
+	SDL_GL_DOUBLEBUFFER,
+	SDL_GL_CONTEXT_MAJOR_VERSION,
+	SDL_GL_CONTEXT_MINOR_VERSION,
+};
+
 void SDL_GL_GetDrawableSize(SDL_Window *window, int *w, int *h);
+void SDL_GL_SetAttribute(int attr, int value);
 
 #endif

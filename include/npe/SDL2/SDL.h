@@ -163,6 +163,7 @@ int SDL_RenderReadPixels(SDL_Renderer *rend, SDL_Rect *rect, Uint32 fmt, void *p
 int SDL_RenderCopy(SDL_Renderer *renderer, SDL_Texture *texture, SDL_Rect *srcrect, SDL_Rect *dstrect);
 void SDL_RenderPresent(SDL_Renderer *renderer);
 Uint32 SDL_GetWindowFlags(SDL_Window *window);
+void SDL_RenderGetLogicalSize(SDL_Renderer *renderer, int *w, int *h);
 int SDL_RenderSetLogicalSize(SDL_Renderer *renderer, int w, int h);
 void SDL_SetWindowSize(SDL_Window *window, int w, int h);
 int SDL_ShowSimpleMessageBox(Uint32 flags, char *title, char *message, SDL_Window *window);
@@ -243,6 +244,7 @@ enum {
 	SDL_WINDOW_MAXIMIZED = 1<<7,
 	SDL_WINDOW_FULLSCREEN = 1<<8,
 	SDL_WINDOW_BORDERLESS = 1<<9,
+	SDL_WINDOW_OPENGL = 1<<10,
 
 	SDL_WINDOWPOS_CENTERED = -1,
 	SDL_WINDOWPOS_UNDEFINED = -2,
@@ -319,6 +321,8 @@ enum {
 #define SDL_HINT_WINDOWS_DISABLE_THREAD_NAMING "SDL_WINDOWS_DISABLE_THREAD_NAMING"
 #define SDL_HINT_RENDER_VSYNC "SDL_RENDER_VSYNC"
 #define SDL_HINT_VIDEO_ALLOW_SCREENSAVER "SDL_VIDEO_ALLOW_SCREENSAVER"
+#define	SDL_HINT_NO_SIGNAL_HANDLERS "SDL_NO_SIGNAL_HANDLERS"
+#define	SDL_HINT_RENDER_DRIVER "SDL_RENDER_DRIVER"
 
 struct SDL_Point {
 	int x, y;
@@ -339,6 +343,11 @@ struct SDL_RendererInfo {
 struct SDL_mutex {
 	Lock l;
 };
+
+typedef Along SDL_atomic_t;
+
+#define	SDL_AtomicSet(a,v)	aswapl((a), (v))
+#define	SDL_AtomicGet(a)	agetl(a)
 
 typedef enum {
 	SDL_HITTEST_NORMAL,

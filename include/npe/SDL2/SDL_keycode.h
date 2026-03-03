@@ -94,6 +94,10 @@ enum {
 	SDLK_LCTRL = Kctl,
 	SDLK_RCTRL = '>', /* FIXME this is a hack */
 
+	SDLK_VOLUMEUP = Kvolup,
+	SDLK_VOLUMEDOWN = Kvoldn,
+	SDLK_MUTE = Kmute,
+
 	/* FIXME not bound to anything */
 	SDLK_UNKNOWN = -99999,
 	SDLK_CAPSLOCK,
@@ -117,6 +121,19 @@ enum {
 	SDLK_KP_2,
 	SDLK_KP_3,
 	SDLK_KP_0,
+	SDLK_KP_DECIMAL,
+	SDLK_KP_MULTIPLY,
+	SDLK_KP_CLEAR,
+	SDLK_KP_EQUALS,
+	SDLK_F13,
+	SDLK_F14,
+	SDLK_F15,
+	SDLK_F16,
+	SDLK_F17,
+	SDLK_F18,
+	SDLK_F19,
+	SDLK_F20,
+	SDLK_HELP,
 
 	/* FIXME no distinction */
 	KMOD_LSHIFT = 1<<0,
