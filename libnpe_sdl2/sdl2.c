@@ -1000,6 +1000,8 @@ SDL_GetMouseState(int *x, int *y)
 {
 	Uint32 b;
 
+	if(screen == nil)
+		return 0;
 	b = SDL_GetGlobalMouseState(nil, nil);
 	if(x != nil)
 		*x = npe_sdl.m.xy.x - screen->r.min.x;
