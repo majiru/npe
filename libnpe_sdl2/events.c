@@ -120,6 +120,12 @@ SDL_PumpEvents(void)
 	/* FIXME does it matter? */
 }
 
+void
+SDL_FlushEvents(int, int)
+{
+	/* FIXME does it matter? */
+}
+
 #define ISTEXT(r) ((r) >= 0x20 && ((r) < KF || (r) >= KF+0x1000))
 
 int

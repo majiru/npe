@@ -68,7 +68,7 @@ struct SDL_WindowEvent {
 	Uint32	windowID;
 	Uint8	event;
 	Sint32	data1;
-	Sint32	data;
+	Sint32	data2;
 };
 
 struct SDL_Keysym {
@@ -149,6 +149,7 @@ Uint32 SDL_RegisterEvents(int);
 int SDL_PeepEvents(SDL_Event *events, int numevents, SDL_eventaction action, Uint32 minType, Uint32 maxType);
 Uint32 SDL_GetWindowID(SDL_Window *window);
 void SDL_PumpEvents(void);
+void SDL_FlushEvents(int from, int to);
 void SDL_SetEventFilter(SDL_EventFilter filter, void *userdata);
 SDL_Scancode SDL_GetScancodeFromKey(SDL_Keycode key);
 Uint8* SDL_GetKeyboardState(int *numkeys);
