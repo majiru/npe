@@ -93,6 +93,18 @@ SDL_RWFromMem(void *mem, int size)
 	return o;
 }
 
+SDL_RWops*
+SDL_RWFromConstMem(const void *mem, int size)
+{
+	SDL_RWops *o;
+
+	o = SDL_RWFromMem(mem, size);
+	if(o == nil)
+		return nil;
+	o->write = nil;
+	return o;
+}
+
 size_t
 SDL_RWread(SDL_RWops *o, void *b, size_t sz, size_t n)
 {

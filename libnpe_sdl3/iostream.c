@@ -83,7 +83,7 @@ badmode:
 }
 
 SDL_IOStream*
-SDL_IOFromConstMem(const void *mem, size_t size)
+SDL_IOFromMem(void *mem, size_t size)
 {
 	SDL_IOStream *o;
 	Membuf *b;
@@ -96,12 +96,23 @@ SDL_IOFromConstMem(const void *mem, size_t size)
 	b->memdata = mem;
 	b->memn = size;
 	b->mempos = 0;
-
 	o->size = memsize;
 	o->seek = memseek;
 	o->read = memread;
 	o->write = memwrite;
 	o->close = memclose;
+	return o;
+}
+
+SDL_IOStream*
+SDL_IOFromMem(const void *mem, size_t size)
+{
+	SDL_IOStream *o;
+
+	o = SDL_IOFromMem(mem, size);
+	if(o == nil)
+		return nil;
+	o->write = nil;
 	return o;
 }
 
