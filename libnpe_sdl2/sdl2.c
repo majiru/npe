@@ -1578,7 +1578,6 @@ SDL_GetPrefPath(char *org, char *app)
 	if((home = getenv("home")) != nil){
 		if((p = smprint("%s/lib/%s/%s", home, org, app)) != nil)
 			npe_mkdirp(cleanname(p), 0755);
-		free(home);
 	}
 
 	return p;
