@@ -1294,6 +1294,25 @@ SDL_RenderGetViewport(SDL_Renderer *r, SDL_Rect *rect)
 	rect->h = r->logih;
 }
 
+int
+npe_sdl_windowresized(int *w, int *h)
+{
+	int r;
+
+	while(getwindow(display, Refnone) != 1)
+		;
+	npe_sdl.fullredraw = 1;
+	if(r = (Dx(screen->r) != physw || Dy(screen->r) != physh)){
+		physw = Dx(screen->r);
+		physh = Dy(screen->r);
+	}
+	if(w != nil)
+		*w = physw;
+	if(h != nil)
+		*h = physh;
+	return r;
+}
+
 void
 SDL_SetWindowSize(SDL_Window *, int w, int h)
 {
@@ -1305,11 +1324,9 @@ SDL_SetWindowSize(SDL_Window *, int w, int h)
 		if((f = open("/dev/wctl", OWRITE|OCEXEC)) >= 0){
 			n = fprint(f, "resize -dx %d -dy %d", w+Borderwidth*2, h+Borderwidth*2);
 			if(n > 0){
-				while(getwindow(display, Refnone) != 1)
-					;
 				physw = w;
 				physh = h;
-				npe_sdl.fullredraw = 1;
+				npe_sdl_windowresized(nil, nil);
 			}else{
 				fprint(2, "SDL_SetWindowSize: resize: %r\n");
 			}

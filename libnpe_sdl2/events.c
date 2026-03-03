@@ -216,11 +216,11 @@ SDL_PollEvent(SDL_Event *e)
 
 	case Cresize:
 		memset(e, 0, sizeof(*e));
-		npe_sdl.fullredraw = 1;
-		while(getwindow(display, Refnone) != 1)
-			;
 		e->type = SDL_WINDOWEVENT;
-		e->window.event = SDL_WINDOWEVENT_EXPOSED;
+		if(npe_sdl_windowresized(&e->window.data1, &e->window.data2))
+			e->window.event = SDL_WINDOWEVENT_SIZE_CHANGED;
+		else
+			e->window.event = SDL_WINDOWEVENT_EXPOSED;
 		e->window.windowID = 1; //TODO more then one?
 		goto Filter;
 
