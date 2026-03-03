@@ -7,6 +7,7 @@ HFILES=\
 
 OFILES=\
 	audio.$O\
+	audiostm.$O\
 	events.$O\
 	image.$O\
 	rwops.$O\

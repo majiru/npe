@@ -32,6 +32,14 @@ enum {
 
 typedef struct SDL_AudioSpec SDL_AudioSpec;
 typedef int SDL_AudioDeviceID;
+typedef struct SDL_AudioStream SDL_AudioStream;
+
+#pragma incomplete SDL_AudioStream
+
+typedef void (*SDL_AudioStreamCallback)(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount);
+
+extern SDL_AudioDeviceID SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK;
+extern SDL_AudioDeviceID SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
 
 struct SDL_AudioSpec {
 	void (*callback)(void *, Uint8 *, int);
@@ -69,5 +77,12 @@ struct SDL_AudioCVT
 
 int SDL_BuildAudioCVT(SDL_AudioCVT *cvt, SDL_AudioFormat src_format, Uint8 src_channels, int src_rate, SDL_AudioFormat dst_format, Uint8 dst_channels, int dst_rate);
 int SDL_ConvertAudio(SDL_AudioCVT *cvt);
+
+int SDL_AudioStreamPut(SDL_AudioStream *stream, const void *buf, int len);
+int SDL_AudioStreamAvailable(SDL_AudioStream *stream);
+int SDL_AudioStreamGet(SDL_AudioStream *stream, void *buf, int len);
+void SDL_AudioStreamClear(SDL_AudioStream *stream);
+void SDL_FreeAudioStream(SDL_AudioStream *stream);
+SDL_AudioStream* SDL_NewAudioStream(SDL_AudioFormat src, Uint8 src_ch, int src_rate, SDL_AudioFormat dst, Uint8 dst_ch, int dst_rate);
 
 #endif

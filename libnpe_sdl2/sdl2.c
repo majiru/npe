@@ -56,7 +56,8 @@ int
 SDL_InitSubSystem(int mask)
 {
 	/* FIXME implement */
-	USED(mask);
+	if(mask & SDL_INIT_AUDIO && npe_sdl_init_audio() < 0)
+		return -1;
 	return 0;
 }
 
@@ -64,7 +65,8 @@ int
 SDL_QuitSubSystem(int mask)
 {
 	/* FIXME implement */
-	USED(mask);
+	if(mask & SDL_INIT_AUDIO)
+		npe_sdl_kill_audio();
 	return 0;
 }
 
@@ -232,6 +234,8 @@ SDL_Init(int mask)
 	if(initdraw(nil, nil, argv0) < 0)
 		goto err;
 	if(npe_sdl_init_input() != 0)
+		goto err;
+	if(mask & SDL_INIT_AUDIO && npe_sdl_init_audio() < 0)
 		goto err;
 	npe_sdl.scale = 1;
 	physw = Dx(screen->r);
@@ -483,6 +487,7 @@ void
 SDL_Quit(void)
 {
 	/* FIXME deinitialize */
+	npe_sdl_kill_audio();
 }
 
 void
