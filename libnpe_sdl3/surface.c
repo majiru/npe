@@ -65,6 +65,9 @@ SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32
 		werrstr("SDL_CreateRGBSurface: memory");
 		return nil;
 	}
+	s->format = calloc(1, sizeof(SDL_PixelFormat));
+	s->format->BytesPerPixel = bpp/8;
+	s->format->format = chan2pixel(chan);
 	if(chan == CMAP8){
 		s->i = allocmemimage(Rect(0,0,w,h), screen->chan);
 		s->format->palette = calloc(1, sizeof(SDL_Palette));
