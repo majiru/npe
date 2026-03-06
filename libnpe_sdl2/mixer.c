@@ -148,6 +148,14 @@ Mix_VolumeMusic(int vol)
 }
 
 int
+Mix_Volume(int ch, int vol)
+{
+	/* FIXME */
+	USED(ch);
+	return Mix_VolumeMusic(vol);
+}
+
+int
 Mix_PlayingMusic(void)
 {
 	return forkerpid > 0 && !musicpaused;
@@ -243,6 +251,14 @@ Mix_LoadMUS_RW(SDL_RWops *src, int freesrc)
 	if(freesrc)
 		SDL_RWclose(src);
 	return m;
+}
+
+Mix_Chunk*
+Mix_LoadWAV_RW(SDL_RWops *src, int freesrc)
+{
+	/* FIXME */
+	USED(src, freesrc);
+	return nil;
 }
 
 // https://wiki.libsdl.org/SDL2_mixer/Mix_AllocateChannels

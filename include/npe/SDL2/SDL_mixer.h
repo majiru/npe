@@ -32,6 +32,7 @@ void Mix_FreeChunk(Mix_Chunk*);
 void Mix_CloseAudio(void);
 int Mix_Init(int);
 int Mix_VolumeMusic(int);
+int Mix_Volume(int, int);
 int Mix_PlayingMusic(void);
 int Mix_PausedMusic(void);
 void Mix_ResumeMusic(void);
@@ -41,6 +42,7 @@ int Mix_PausedMusic(void);
 int Mix_HaltMusic(void);
 int Mix_PlayMusic(Mix_Music *music, int loops);
 Mix_Music* Mix_LoadMUS_RW(SDL_RWops *src, int freesrc);
+Mix_Chunk* Mix_LoadWAV_RW(SDL_RWops *src, int freesrc);
 Mix_Music* Mix_LoadMUS(char *filename);
 int Mix_SetPanning(int channel, Uint8 left, Uint8 right);
 int Mix_Playing(int channel);
@@ -50,6 +52,7 @@ void Mix_HookMusic(Mix_MixCallback mix_func, void *arg);
 
 enum {
 	MIX_INIT_MID = 1,
+	MIX_INIT_MP3 = 2,
 
 	MIX_DEFAULT_FORMAT = 1,
 
