@@ -112,6 +112,10 @@ SDL_PauseAudioDevice(SDL_AudioDeviceID id, SDL_bool pause)
 {
 	Audiodev *a;
 
+	/* FIXME */
+	extern int audiostreaming;
+	if(audiostreaming)
+		return;
 	a = &au[id];
 	if(a->paused && !pause){
 		if(a->pid < 0)
