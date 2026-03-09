@@ -196,18 +196,21 @@ SDL_PollEvent(SDL_Event *e)
 		/* FIXME there is a lot of hope for multiple buttons to never change its state at the same time */
 		if((down = (npe_sdl.m.buttons & 1)) != (npe_sdl.om.buttons & 1)){ /* left */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+			e->button.state = down ? SDL_PRESSED : SDL_RELEASED;
 			e->button.button = SDL_BUTTON_LEFT;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~1) | (npe_sdl.m.buttons & 1);
 			goto Filter;
 		}
 		if((down = (npe_sdl.m.buttons & 2)) != (npe_sdl.om.buttons & 2)){ /* middle */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+			e->button.state = down ? SDL_PRESSED : SDL_RELEASED;
 			e->button.button = SDL_BUTTON_MIDDLE;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~2) | (npe_sdl.m.buttons & 2);
 			goto Filter;
 		}
 		if((down = (npe_sdl.m.buttons & 4)) != (npe_sdl.om.buttons & 4)){ /* right */
 			e->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+			e->button.state = down ? SDL_PRESSED : SDL_RELEASED;
 			e->button.button = SDL_BUTTON_RIGHT;
 			npe_sdl.om.buttons = (npe_sdl.om.buttons & ~4) | (npe_sdl.m.buttons & 4);
 			goto Filter;
@@ -510,6 +513,7 @@ kbdproc(void *)
 					else if(r == Kmod4)
 						kmod |= KMOD_LGUI;
 					else{
+						/* FIXME: ??? */
 						o = npe_sdl.textinput ? r : tolowerrune(r);
 						continue;
 					}
