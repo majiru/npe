@@ -105,7 +105,7 @@ SDL_IOFromMem(void *mem, size_t size)
 }
 
 SDL_IOStream*
-SDL_IOFromMem(const void *mem, size_t size)
+SDL_IOFromConstMem(const void *mem, size_t size)
 {
 	SDL_IOStream *o;
 
