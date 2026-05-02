@@ -33,8 +33,6 @@ void Mix_CloseAudio(void);
 int Mix_Init(int);
 int Mix_VolumeMusic(int);
 int Mix_Volume(int, int);
-int Mix_PlayingMusic(void);
-int Mix_PausedMusic(void);
 void Mix_ResumeMusic(void);
 void Mix_PauseMusic(void);
 int Mix_PlayingMusic(void);
