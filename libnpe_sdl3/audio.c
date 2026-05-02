@@ -1,285 +1,22 @@
 #include "_sdl.h"
+#include <pcm.h>
+#include <SDL3/SDL_audio.h>
 
-#ifdef FIXME
-enum {
-	Aout = 2,
-	Arec,
-
-	Audiosamples = 8192,
-};
-
-typedef struct Audiodev Audiodev;
-
-struct Audiodev {
-	Lock;
-	void (*cb)(void *, Uint8 *, int);
-	void *userdata;
-	char *name;
-	Channel *wait;
-	Uint8 *buf;
-	int bufsz;
-	int paused;
-	int fd;
-	int pid;
-	int pidconv;
-	int mode;
-};
-
-/* FIXME extra USB audio devices? */
-static Audiodev au[4] = {
-	[0] = {.fd = -1, .mode = -1},
-	[1] = {.fd = -1, .mode = -1},
-	[Aout] = {.name = "/dev/audio", .fd = -1, .pid = -1, .mode = OWRITE},
-	[Arec] = {.name = "/dev/audio", .fd = -1, .pid = -1, .mode = OREAD},
-};
-
-static struct {
-	char *spec;
-	int ssz; /* samples size */
-}fmts[] = {
-	[SDL_AUDIO_U8] = {"u8", 1},
-	[SDL_AUDIO_S8] = {"s8", 1},
-	[SDL_AUDIO_S16LE] = {"s16", 2},
-	[SDL_AUDIO_S16BE] = {"S16", 2},
-	[SDL_AUDIO_S32LE] = {"s32", 4},
-	[SDL_AUDIO_S32BE] = {"S32", 4},
-	[SDL_AUDIO_F32LE] = {"f32", 4},
-	[SDL_AUDIO_F32BE] = {"F32", -1}, /* FIXME big endian f32 not supported by pcmconv */
-};
-
-static void
-audiothread(void *p)
-{
-	Audiodev *a;
-
-	a = p;
-	threadsetname("%s (%s)", a->name, a->mode == OREAD ? "out" : "in");
-
-	for(;;){
-		if(a->mode == OREAD && readn(a->fd, a->buf, a->bufsz) != a->bufsz)
-			break;
-
-		lock(a);
-		if(a->mode == OWRITE && a->paused)
-			memset(a->buf, 0, a->bufsz);
-		else
-			a->cb(a->userdata, a->buf, a->bufsz);
-		unlock(a);
-
-		if(a->mode == OWRITE && write(a->fd, a->buf, a->bufsz) != a->bufsz)
-			break;
-	}
-
-	lock(a);
-	(a->mode == OWRITE ? write : read)(a->fd, a->buf, 0);
-	chanclose(a->wait);
-	unlock(a);
-
-	threadexits(nil);
-}
-
-void
-SDL_PauseAudioDevice(SDL_AudioDeviceID id, SDL_bool pause)
-{
-	Audiodev *a;
-
-	a = &au[id];
-	if(a->paused && !pause){
-		if(a->pid < 0)
-			a->pid = proccreate(, a, 4096);
-		a->paused = 0;
-	}else if(!a->paused && pause){
-		a->paused = 1;
-	}
-}
-
-void
-SDL_PauseAudio(int pause_on)
-{
-	SDL_PauseAudioDevice(1, pause_on);
-}
-
-static int
-convspec(SDL_AudioSpec *s, char *spec, int n)
-{
-	int ssz;
-
-	ssz = -1;
-	if(s->format < 0 || s->format >= nelem(fmts))
-		werrstr("invalid audio format: #%d", s->format);
-	else if(fmts[s->format].ssz < 1)
-		werrstr("unsupported audio format: #%d", s->format);
-	else if(s->channels < 1)
-		werrstr("invalid number of channels: %d", s->channels);
-	else if(s->freq < 1)
-		werrstr("invalid sampling rate: %d", s->freq);
-	else if(snprint(spec, n, "%sc%dr%d", fmts[s->format].spec, s->channels, s->freq) >= n)
-		werrstr("audio spec does not fit");
-	else
-		ssz = fmts[s->format].ssz;
-
-	return ssz;
-}
-
-// https://wiki.libsdl.org/SDL3/SDL_ConvertAudio
-int
-SDL_ConvertAudio(SDL_AudioCVT *cvt)
-{
-	USED(cvt);
-	return 0;
-}
-
-// https://wiki.libsdl.org/SDL3/SDL_BuildAudioCVT
-int
-SDL_BuildAudioCVT(SDL_AudioCVT *cvt, SDL_AudioFormat src_format, Uint8 src_channels, int src_rate, SDL_AudioFormat dst_format, Uint8 dst_channels, int dst_rate)
-{
-	USED(cvt);
-	USED(src_format, src_channels, src_rate);
-	USED(dst_format, dst_channels, dst_rate);
-	return 0;
-}
-
-static void
-setpipebuf(int f, int sz)
-{
-	Dir d;
-
-	nulldir(&d);
-	d.length = sz;
-	dirfwstat(f, &d);
-}
-
-void
-SDL_CloseAudioDevice(SDL_AudioDeviceID id)
-{
-	Audiodev *a;
-	Waitmsg *w;
-	int pid;
-
-	a = &au[id];
-
-	if(a->fd < 0)
-		return;
-
-	lock(a);
-		close(a->fd);
-	unlock(a);
-
-	if(a->pid >= 0)
-		recvul(a->wait);
-	chanfree(a->wait);
-
-	free(a->buf);
-	a->fd = -1;
-	a->pid = -1;
-again:
-	if(a->pidconv >= 0 && (w = wait()) != nil){
-		if(w->msg[0])
-			fprint(2, "SDL_CloseAudioDevice: %s: %s\n", a->name, w->msg);
-		pid = w->pid;
-		free(w);
-		if(pid != a->pidconv)
-			goto again;
-	}
-}
-
-SDL_AudioDeviceID
-SDL_OpenAudioDevice(char *dev, int rec, SDL_AudioSpec *want, SDL_AudioSpec *have, u32int change)
-{
-	SDL_AudioDeviceID id;
-	int p[2], ssz, fd;
-	char spec[16];
-	Audiodev *a;
-
-	/* FIXME look for extra USB devices? */
-	USED(dev);
-
-	id = rec ? Arec : Aout;
-	a = &au[id];
-
-	if(have == nil)
-		have = want;
-	*have = *want;
-	if(have->freq < 44100 && (change & SDL_AUDIO_ALLOW_FREQUENCY_CHANGE) != 0)
-		have->freq = 44100;
-	if(have->format <= 0 || have->format >= nelem(fmts) || fmts[have->format].ssz < 1 && (change & SDL_AUDIO_ALLOW_FORMAT_CHANGE) != 0)
-		have->format = SDL_AUDIO_S16;
-	if(have->channels < 1 && (change & SDL_AUDIO_ALLOW_CHANNELS_CHANGE) != 0)
-		have->channels = 2;
-	if(have->samples < 2 || (have->samples & (have->samples-1)) != 0){
-		if(change & SDL_AUDIO_ALLOW_SAMPLES_CHANGE)
-			have->samples = Audiosamples;
-		else{
-			werrstr("invalid number of samples: %d", have->samples);
-			goto err;
-		}
-	}
-
-	if((ssz = convspec(have, spec, sizeof(spec))) < 1)
-		goto err;
-
-	a->userdata = have->userdata;
-	a->cb = have->callback;
-	a->wait = chancreate(sizeof(ulong), 0);
-	a->bufsz = have->samples * ssz * have->channels;
-	a->buf = malloc(a->bufsz);
-	if(a->wait == nil || a->buf == nil){
-		werrstr("memory");
-		goto err;
-	}
-
-	a->paused = 1;
-	a->pid = -1;
-	a->pidconv = -1;
-	if(have->freq != 44100 || have->format != AUDIO_S16 || have->channels != 2){
-		if((fd = open(a->name, a->mode)) < 0)
-			goto err;
-		pipe(p);
-		setpipebuf(p[0], a->bufsz);
-		if((a->pidconv = rfork(RFPROC|RFNOTEG|RFFDG|RFCENVG)) == 0){
-			dup(fd, rec ? 0 : 1); close(fd);
-			dup(p[0], rec ? 1 : 0); close(p[0]);
-			close(p[1]);
-			//close(2);
-			if(execl("/bin/audio/pcmconv", "pcmconv", rec ? "-o" : "-i", spec, nil) != 0)
-				exits("%r");
-		}else if(a->pidconv < 0){
-			werrstr("pcmconv: %r");
-			close(fd);
-			goto err;
-		}
-		a->fd = p[1];
-		close(p[0]);
-		close(fd);
-	}else if(a->fd < 0 && (a->fd = open(a->name, a->mode|OCEXEC)) < 0)
-		goto err;
-
-	return id;
-err:
-	werrstr("SDL_OpenAudioDevice: %r");
-	if(a->fd >= 0){
-		close(a->fd);
-		a->fd = -1;
-	}
-	free(a->buf);
-	a->buf = nil;
-	if(a->wait != nil){
-		chanfree(a->wait);
-		a->wait = nil;
-	}
-
-	return 0;
-}
-#endif
-
-
-
+/* FIXME: merge with other api */
+int audiostreaming;
 
 SDL_AudioDeviceID SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK = -1;	/* 0 is null/invalid */
 SDL_AudioDeviceID SDL_AUDIO_DEVICE_DEFAULT_RECORDING = -1;
 
+enum{
+	Delayms = 40,
+	Nframes = 16,
+};
+
 struct SDL_AudioStream {
 	QLock;
+	Rendez;
+	int closing;
 	int fd;
 	int type;
 	char *name;
@@ -287,48 +24,84 @@ struct SDL_AudioStream {
 	void *aux;
 	SDL_AudioSpec;
 	int delay;
-	int tail;
 	int framesz;
 	int nframes;
 	uchar *buf;
+	vlong bufsz;
+	uchar *outbuf;
+	vlong outsz;
 	int avail;
+	int tail;
 	int paused;	/* ugh */
-	Channel *c;
-	Channel *pausec;
+	Pcmconv *conv;
 };
 static SDL_AudioStream *devs;
 static Channel *ach;
 static int ndevs;
 
-bool
-SDL_GetAudioDeviceFormat(SDL_AudioDeviceID id, SDL_AudioSpec *spec, int *nsamp)
+static struct {
+	char *spec;
+	int ssz; /* samples size */
+}fmts[AUDIO_NUM_FORMATS] = {
+	[AUDIO_U8] = {"u8", 1},
+	[AUDIO_S8] = {"s8", 1},
+	[AUDIO_U16LSB] = {"u16", 2},
+	[AUDIO_S16LSB] = {"s16", 2},
+	[AUDIO_U16MSB] = {"U16", 2},
+	[AUDIO_S16MSB] = {"S16", 2},
+	[AUDIO_S32LSB] = {"s32", 4},
+	[AUDIO_S32MSB] = {"S32", 4},
+	[AUDIO_F32LSB] = {"f32", 4},
+	[AUDIO_F32MSB] = {"F32", -1}, /* FIXME big endian f32 not supported by pcmconv */
+};
+
+static int
+setpri(int pri)
+{
+	int n, fd, pid;
+	char path[32];
+
+	if((pid = getpid()) == 0)
+		return -1;
+	snprint(path, sizeof path, "/proc/%d/ctl", pid);
+	if((fd = open(path, OWRITE)) < 0)
+		return -1;
+	n = fprint(fd, "pri %d\n", pri);
+	close(fd);
+	if(n < 0)
+		return -1;
+	return 0;
+}
+
+SDL_bool
+SDL_GetAudioDeviceFormat(SDL_AudioDeviceID id, SDL_AudioSpec *spec, int *nsamp)	/* SDL3 */
 {
 	SDL_AudioStream *as;
 
 	if(--id < 0 || id >= ndevs){
 		werrstr("invalid device id %d", id);
-		return false;
+		return SDL_FALSE;
 	}
 	as = devs + id;
 	if(spec != nil)
 		*spec = as->SDL_AudioSpec;
 	if(nsamp != nil)
 		*nsamp = as->delay;
-	return true;
+	return SDL_TRUE;
 }
 
-bool
-SDL_GetAudioStreamFormat(SDL_AudioStream *as, SDL_AudioSpec *in, SDL_AudioSpec *out)
+SDL_bool
+SDL_GetAudioStreamFormat(SDL_AudioStream *as, SDL_AudioSpec *in, SDL_AudioSpec *out)	/* SDL3 */
 {
 	if(in != nil)
 		*in = as->SDL_AudioSpec;
 	if(out != nil)
 		*out = as->SDL_AudioSpec;
-	return true;
+	return SDL_TRUE;
 }
 
-bool
-SDL_SetAudioStreamFormat(SDL_AudioStream *as, SDL_AudioSpec *in, SDL_AudioSpec *out)
+SDL_bool
+SDL_SetAudioStreamFormat(SDL_AudioStream *as, SDL_AudioSpec *in, SDL_AudioSpec *out)	/* SDL3 */
 {
 	/* FIXME: set new input and output formats from ptr */
 	if(in != nil){
@@ -343,67 +116,11 @@ SDL_SetAudioStreamFormat(SDL_AudioStream *as, SDL_AudioSpec *in, SDL_AudioSpec *
 		}
 		as->SDL_AudioSpec = *out;
 	}
-	return true;
-}
-
-int
-SDL_GetAudioStreamAvailable(SDL_AudioStream *as)
-{
-	return as->avail;
-}
-
-int
-SDL_GetAudioStreamData(SDL_AudioStream *as, void *buf, int n)
-{
-	uchar *p;
-
-	if(n <= 0 || as->avail < as->framesz)
-		return 0;
-	if(as->avail < n)
-		n = as->avail;
-	else if(n > as->framesz)
-		n = as->framesz;
-	qlock(as);
-	p = as->buf + as->tail * as->framesz;
-	memcpy(buf, p, n);
-	as->avail -= n;
-	as->tail = (as->tail + 1) % as->nframes;
-	qunlock(as);
-	return n;
-}
-
-bool
-SDL_PutAudioStreamData(SDL_AudioStream *as, const void *buf, int n)
-{
-	int i, m;
-	uchar *p, *t, *e;
-
-	if(as->buf == nil)
-		return false;
-	i = as->tail;	/* FIXME: actually head */
-	for(; n>0; n-=m){
-		p = as->buf + i * as->framesz;
-		t = p + as->avail;
-		e = as->buf + as->nframes * as->framesz;
-		m = e - t < n ? e - t : n;
-		qlock(as);
-		memcpy(t, buf, m);
-		as->avail += m;
-		qunlock(as);
-		while(as->avail >= as->framesz){
-			if(send(as->c, &i) < 0)
-				return false;	/* FIXME: recovery? */
-			i = (i + 1) % as->nframes;
-			qlock(as);
-			as->avail -= as->framesz;
-			qunlock(as);
-		}
-	}
-	return true;
+	return SDL_TRUE;
 }
 
 SDL_AudioDeviceID *
-SDL_GetAudioRecordingDevices(int *count)
+SDL_GetAudioRecordingDevices(int *count)	/* SDL3 */
 {
 	int nbuf;
 	SDL_AudioDeviceID *buf;
@@ -429,7 +146,7 @@ SDL_GetAudioRecordingDevices(int *count)
 }
 
 SDL_AudioDeviceID *
-SDL_GetAudioPlaybackDevices(int *count)
+SDL_GetAudioPlaybackDevices(int *count)	/* SDL3 */
 {
 	int nbuf;
 	SDL_AudioDeviceID *buf;
@@ -455,7 +172,7 @@ SDL_GetAudioPlaybackDevices(int *count)
 }
 
 const char*
-SDL_GetAudioDeviceName(SDL_AudioDeviceID id)
+SDL_GetAudioStreamDeviceName(SDL_AudioDeviceID id)	/* SDL3 (fake) */
 {
 	SDL_AudioStream *as;
 
@@ -467,184 +184,345 @@ SDL_GetAudioDeviceName(SDL_AudioDeviceID id)
 	return as->name;
 }
 
+SDL_bool
+SDL_ResumeAudioStreamDevice(SDL_AudioStream *as)	/* SDL3 */
+{
+	if(as->paused){
+		qlock(as);
+		as->paused = 0;
+		rwakeup(as);
+		qunlock(as);
+	}
+	return SDL_TRUE;
+}
+
+SDL_bool
+SDL_PauseAudioStreamDevice(SDL_AudioStream *as)	/* SDL3 */
+{
+	if(!as->paused){
+		qlock(as);
+		as->paused = 1;
+		qunlock(as);
+	}
+	return SDL_TRUE;
+}
+
+int
+SDL_AudioStreamAvailable(SDL_AudioStream *as)
+{
+	return as->avail;
+}
+
+void
+SDL_AudioStreamClear(SDL_AudioStream *as)
+{
+	qlock(as);
+	as->avail = 0;
+	qunlock(as);
+}
+
+int
+SDL_AudioStreamGet(SDL_AudioStream *as, void *buf, int n)
+{
+	int t;
+
+	if(as->fd < 0 || as->closing || n < 0)
+		return -1;
+	if(n > as->framesz)
+		n = as->framesz;
+	if(n == 0 || as->avail < n)
+		return 0;
+	qlock(as);
+	as->avail -= n;
+	t = as->tail;
+	if(t + n > as->bufsz)
+		n = as->bufsz - t;
+	memcpy(buf, as->buf + t, n);
+	t += n;
+	if(t >= as->bufsz)
+		t -= as->bufsz;
+	as->tail = t;
+	qunlock(as);
+	return n;
+}
+
+/* FIXME: make sure streams are unidirectional; dup fd's if we do rw */
+int
+SDL_AudioStreamPut(SDL_AudioStream *as, void *buf, int n)
+{
+	int m, k, t;
+	uchar *p, *s, *e;
+
+	if(as->fd < 0 || as->closing)
+		return -1;
+	e = as->buf + as->bufsz;
+	for(s=buf; n>0; n-=m, s+=m){
+		m = n < as->framesz ? n : as->framesz;
+		t = as->tail;
+		p = as->buf + t;
+		if(p + m > e)
+			m = e - p;
+		qlock(as);
+		while((k = as->bufsz - as->avail) == 0){
+			rwakeup(as);
+			rsleep(as);
+		}
+		qunlock(as);
+		if(k < m)
+			m = k;
+		memcpy(p, s, m);
+		t += m;
+		if(t == as->bufsz)
+			t = 0;
+		as->tail = t;
+		qlock(as);
+		as->avail += m;
+		rwakeup(as);
+		qunlock(as);
+	}
+	return 0;
+}
+
+/* FIXME: conv + rendez */
 static void
 arproc(void *arg)
 {
-	int i, n;
-	uchar *p;
-	SDL_AudioStream *as, *ad, *ae;
+	int n, m, t;
+	uchar *p, *e;
+	SDL_AudioStream *as;
 
-	for(ad=nil, as=devs, ae=as+ndevs; as<ae; as++)
-		if(strcmp(as->name, "/dev/audio") == 0){
-			ad = as;
-			break;
-		}
+	threadsetname("arproc");
 	as = arg;
-	i = 0;
+	p = as->buf;
+	e = as->buf + as->bufsz;
 	for(;;){
-		if(as->paused)
-			recvul(as->pausec);
-		p = as->buf + i * as->framesz;
-		if((n = read(as->fd, p, as->framesz)) < 0)	/* FIXME: no eof? */
-			break;
-		if(ad->fd >= 0){
-			fprint(2, "wrote directly %d\n", n);
-			write(ad->fd, p, n);
-			continue;
+		if(as->paused){
+			qlock(as);
+			rsleep(as);
+			qunlock(as);
 		}
+		if(as->closing)
+			break;
+		n = e - p < as->framesz ? e - p : as->framesz;
+		if((n = read(as->fd, p, n)) < 0)
+			break;
 		if(n == 0)
 			continue;
+		p += n;
+		if(p >= e)
+			p = as->buf;
 		qlock(as);
-		if(as->fd < 0){
-			qunlock(as);
-			break;
+		m = n + as->avail;
+		if(m > as->bufsz){
+			t = as->tail + n;
+			if(t >= as->bufsz)
+				t -= as->bufsz;
+			as->tail = t;
+			m = as->bufsz;
 		}
-		as->avail += n;
-		if(as->avail > as->nframes * as->framesz)
-			as->avail = as->nframes * as->framesz;
-		nbsend(ach, &n);
-		i = (i + 1) % as->nframes;
-		if(i == as->tail)
-			as->tail = (i + 1) % as->nframes;
+		as->avail = m;
 		qunlock(as);
+		/* FIXME: once queue fills up, this is bullshit, so this won't work */
+		if(m > 0)
+			nbsend(ach, &n);
 	}
 	qlock(as);
-	chanfree(as->pausec);
-	chanfree(as->c);
-	as->pausec = as->c = nil;
-	free(as->buf);
-	as->buf = nil;
+	close(as->fd);
+	as->fd = -1;
+	rwakeup(as);
 	qunlock(as);
 }
 
 static void
 awproc(void *arg)
 {
-	int i, n;
-	uchar *p;
+	int n, m, k;
+	uchar *s, *p, *e;
 	SDL_AudioStream *as;
 
+	threadsetname("awproc");
+	if(setpri(13) < 0)
+		fprint(2, "setpri: %r");
 	as = arg;
-	for(;;){
-		if(as->paused)
-			recvul(as->pausec);
-		if(recv(as->c, &i) < 0)
-			break;
-		n = as->framesz;
-		p = as->buf + i * n;
-		fprint(2, "write %d to %s\n", n, as->name);
-		if(write(as->fd, p, n) != n){
-			fprint(2, "awproc: %r\n");
-			break;
+	m = as->framesz;
+	p = as->buf;
+	e = as->buf + as->bufsz;
+	for(; !as->closing;){
+		qlock(as);
+		rwakeup(as);
+		rsleep(as);
+		n = as->avail;
+		qunlock(as);
+		if(as->closing && n < m)
+			m = n;
+		while(n >= m){
+			if(as->conv != nil){
+				assert(m <= as->outsz);
+				if((k = pcmconv(as->conv, p, as->outbuf, m)) <= 0)
+					continue;
+				s = as->outbuf;
+			}else{
+				k = m;
+				s = p;
+			}
+			if(write(as->fd, s, k) != k){
+				if(!as->closing)
+					fprint(2, "awproc: %r\n");
+				goto end;
+			}
+			qlock(as);
+			n = as->avail -= m;
+			rwakeup(as);
+			qunlock(as);
+			/* FIXME: call fn? */
+			p += m;
+			if(p >= e)
+				p = as->buf;
 		}
 	}
+end:
+	close(as->fd);
+	as->fd = -1;
 	qlock(as);
-	chanfree(as->pausec);
-	chanfree(as->c);
-	as->pausec = as->c = nil;
-	free(as->buf);
-	as->buf = nil;
+	rwakeup(as);
 	qunlock(as);
+}
+
+void
+SDL_FreeAudioStream(SDL_AudioStream *as)
+{
+	if(as->fd < 0)
+		return;
+	as->closing = 1;
+	as->paused = 0;
+	/* FIXME: get rid of this shit
+	qlock(as);
+	rwakeup(as);
+	as->fn = nil;
+	as->aux = nil;
+	qunlock(as);
+	*/
 }
 
 /* FIXME: bullshit */
 static void
-acbproc(void *arg)
+acbproc(void *)
 {
 	int n;
 	SDL_AudioStream *as, *ae;
-	Channel *c;
 
-	c = arg;
+	threadsetname("acbproc");
 	for(;;){
-		if(recv(c, &n) < 0)
+		if(recv(ach, &n) < 0)
 			break;
-		for(as=devs, ae=as+ndevs; as<ae; as++)
+		for(as=devs, ae=as+ndevs; as<ae; as++){
+			/* FIXME: as->avail > 0 */
+			//if(as->fd >= 0 && as->fn != nil && as->avail > 0)
 			if(as->fd >= 0 && as->fn != nil)
 				as->fn(as->aux, as, n, as->avail);
+		}
 	}
-	chanfree(c);
+	chanfree(ach);
+	ach = nil;
 }
 
-bool
-SDL_ResumeAudioStreamDevice(SDL_AudioStream *as)
+SDL_AudioStream *
+SDL_OpenAudioDeviceStream(SDL_AudioDeviceID id, const SDL_AudioSpec *f, SDL_AudioStreamCallback fn, void *aux)	/* SDL3 */
 {
-	if(!as->paused)
-		return true;
-	as->paused = 0;
-	nbsendul(as->pausec, 1);
-	return true;
-}
-
-bool
-SDL_PauseAudioStreamDevice(SDL_AudioStream *as)
-{
-	if(as->paused)
-		return true;
-	as->paused = 1;
-	return true;
-}
-
-SDL_AudioStream*
-SDL_OpenAudioDeviceStream(SDL_AudioDeviceID id, const SDL_AudioSpec *f, SDL_AudioStreamCallback fn, void *aux)
-{
+	int n;
 	SDL_AudioStream *as;
+	char *af;
+	Pcmdesc i, o;
 
 	if(--id < 0 || id >= ndevs){
 		werrstr("invalid device id %d", id);
 		return nil;
 	}
+	audiostreaming = 1;
 	as = devs + id;
 	/* FIXME: duplicate entries for rw devices? */
-	//if(as->fd >= 0 || !canqlock(as)){
-	if(as->fd >= 0){
+	if(as->fd >= 0){	/* FIXME: let the open decide? */
 		werrstr("in use");
 		return nil;
 	}
-	if((as->fd = open(as->name, as->type)) < 0)
+	qlock(as);
+	if((as->fd = open(as->name, as->type)) < 0){
+		qunlock(as);
 		return nil;
-	as->aux = aux;
+	}
+	as->closing = as->paused = 0;
+	free(as->buf);
+	free(as->outbuf);
+	as->buf = nil;
+	as->outbuf = nil;
 	as->tail = 0;
-	/* FIXME: format */
-	if((as->buf = mallocz(as->nframes * as->framesz, 1)) == nil)
-		goto Err;
-	if((as->c = chancreate(sizeof(int), 8)) == nil)
-		goto Err;
-	if((as->pausec = chancreate(sizeof(int), 0)) == nil)
+	as->avail = 0;
+	as->conv = nil;
+	/* FIXME: writers only, dest ignored; we force a destination output */
+	if(f != nil && (f->channels != as->channels || f->freq != as->freq || f->format != as->format)){
+		if(f->format >= nelem(fmts))
+			goto Err;
+		if((af = smprint("%sr%dc%d", fmts[f->format].spec, f->freq, f->channels)) == nil)
+			goto Err;
+		n = mkpcmdesc(af, &i);
+		free(af);
+		if(n < 0)
+			goto Err;
+		if((af = smprint("%sr%dc%d", fmts[as->format].spec, as->freq, as->channels)) == nil)
+			goto Err;
+		n = mkpcmdesc(af, &o);
+		free(af);
+		if(n < 0)
+			goto Err;
+		if((as->conv = allocpcmconv(&i, &o)) == nil)
+			goto Err;
+		n = f->freq / (1000 / Delayms);
+		as->framesz = n * fmts[f->format].ssz * f->channels;
+		/* FIXME: make sure we don't overflow, or add counterpart
+		 * to pcmratio in libpcm */
+		n = as->freq / (1000 / Delayms);
+		n *= fmts[as->format].ssz * as->channels;
+		as->outsz = n;
+		if((as->outbuf = mallocz(n, 1)) == nil)
+			goto Err;
+	}else{
+		as->framesz = as->delay * 2 * as->channels;
+	}
+	as->bufsz = as->nframes * as->framesz;
+	if(as->buf == nil && (as->buf = mallocz(as->bufsz, 1)) == nil)
 		goto Err;
 	if(proccreate(as->type != OREAD ? awproc : arproc, as, 8192) < 0)
 		goto Err;
-	USED(f);	/* FIXME: format conversion */
+	as->aux = aux;
 	as->fn = fn;
+	qunlock(as);
 	return as;
 Err:
-	if(as->c != nil){
-		chanfree(as->c);
-		as->c = nil;
-	}
-	if(as->pausec != nil){
-		chanfree(as->pausec);
-		as->pausec = nil;
-	}
+	fprint(2, "SDL_NewAudioStream: %r");
 	close(as->fd);
 	as->fd = -1;
 	free(as->buf);
+	free(as->outbuf);
+	as->buf = nil;
+	as->outbuf = nil;
+	qunlock(as);
 	return nil;
 }
 
-void
-SDL_DestroyAudioStream(SDL_AudioStream *as)
+SDL_AudioStream *
+SDL_NewAudioStream(SDL_AudioFormat s, Uint8 sch, int srate, SDL_AudioFormat d, Uint8 dch, int drate)
 {
-	if(as->fd < 0)
-		return;
-	qlock(as);
-	close(as->fd);
-	as->fd = -1;
-	chanclose(as->c);
-	chanclose(as->pausec);
-	as->fn = nil;
-	as->aux = nil;
-	qunlock(as);
+	SDL_AudioDeviceID id;
+	SDL_AudioSpec f;
+
+	/* FIXME */
+	id = SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK;
+	audiostreaming = 1;
+	f.format = s;
+	f.channels = sch;
+	f.freq = srate;
+	USED(d, dch, drate);	/* ignored */
+	return SDL_OpenAudioDeviceStream(id, &f, nil, nil);
 }
 
 static int
@@ -653,7 +531,7 @@ probe(void)
 	int i, n, dfd, type;
 	ulong len;
 	char *name, dir[] = "/dev/";
-	SDL_AudioStream as;
+	SDL_AudioStream *as;
 	Dir *d;
 
 	if((dfd = open(dir, OREAD)) < 0)
@@ -692,23 +570,22 @@ probe(void)
 				if(SDL_AUDIO_DEVICE_DEFAULT_RECORDING == -1 && type != OWRITE)
 					SDL_AUDIO_DEVICE_DEFAULT_RECORDING = ndevs + 1;
 			}
-			memset(&as, 0, sizeof as);
-			as.fd = -1;
-			as.type = type;
-			as.name = name;
-			/* FIXME: read */
-			as.freq = 44100;
-			as.channels = 2;
-			as.format = SDL_AUDIO_S16LE;
-			as.delay = 1764;
-			as.framesz = as.delay * 2 * as.channels;
-			as.nframes = 8;
 			if((devs = realloc(devs, (ndevs+1) * sizeof *devs)) == nil){
 				free(name);
 				free(d);
 				return -1;	/* FIXME: devs is fucked now, we'll just segfault */
 			}
-			devs[ndevs++] = as;
+			as = devs + ndevs++;
+			memset(as, 0, sizeof *as);
+			as->fd = -1;
+			as->type = type;
+			as->name = name;
+			/* FIXME: read */
+			as->freq = 44100;
+			as->channels = 2;
+			as->format = AUDIO_S16LSB;
+			as->delay = as->freq / (1000 / Delayms);
+			as->nframes = Nframes;
 		}
 		free(d);
 	}
@@ -725,19 +602,36 @@ npe_sdl_kill_audio(void)
 {
 	SDL_AudioStream *as, *ae;
 
-	chanclose(ach);
 	for(as=devs, ae=as+ndevs; as<ae; as++)
-		SDL_DestroyAudioStream(as);
+		SDL_FreeAudioStream(as);
 }
 
 int
 npe_sdl_init_audio(void)
 {
+	SDL_AudioStream *as;
+
+	if(ach != nil)
+		return 0;
 	if(probe() < 0)
 		return -1;
+	for(as=devs; as<devs+ndevs; as++)
+		as->Rendez.l = &as->QLock;
 	if((ach = chancreate(sizeof(int), 16)) == nil)
 		return -1;
-	if(proccreate(acbproc, ach, 8192) < 0)
+	if(proccreate(acbproc, nil, 8192) < 0)
 		return -1;
 	return 0;
+}
+
+int
+SDL_GetAudioStreamData(SDL_AudioStream *as, void *buf, int n)
+{
+	return SDL_AudioStreamGet(as, buf, n);
+}
+
+SDL_bool
+SDL_PutAudioStreamData(SDL_AudioStream *as, void *buf, int n)
+{
+	return SDL_AudioStreamPut(as, buf, n) == 0 ? SDL_TRUE : SDL_FALSE;
 }
