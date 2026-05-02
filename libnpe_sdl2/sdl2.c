@@ -445,7 +445,7 @@ SDL_LockTexture(SDL_Texture *t, const SDL_Rect *re, void **pixels, int *pitch)
 	Rectangle r;
 
 	r = re ? Rect(re->x, re->y, re->x+re->w, re->y+re->h) : t->m->r;
-	*pitch = Dx(r)*(t->m->depth/8);
+	*pitch = t->m->width * sizeof(ulong);
 	*pixels = t->m->data->bdata;
 	return 0;
 }
@@ -588,7 +588,7 @@ SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32
 
 	s->w = w;
 	s->h = h;
-	s->pitch = w*bpp/8;
+	s->pitch = m->width * sizeof(ulong);
 	s->clip_rect.x = 0;
 	s->clip_rect.y = 0;
 	s->clip_rect.w = w;
