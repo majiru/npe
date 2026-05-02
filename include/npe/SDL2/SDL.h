@@ -58,6 +58,9 @@ struct SDL_PixelFormat {
 	int BytesPerPixel;
 };
 
+enum{
+	SFpreallocpal = 1<<0,
+};
 struct SDL_Surface {
 	SDL_PixelFormat *format;
 	SDL_Rect clip_rect;
