@@ -84,5 +84,6 @@ int SDL_AudioStreamGet(SDL_AudioStream *stream, void *buf, int len);
 void SDL_AudioStreamClear(SDL_AudioStream *stream);
 void SDL_FreeAudioStream(SDL_AudioStream *stream);
 SDL_AudioStream* SDL_NewAudioStream(SDL_AudioFormat src, Uint8 src_ch, int src_rate, SDL_AudioFormat dst, Uint8 dst_ch, int dst_rate);
+const char* SDL_GetAudioStreamDeviceName(SDL_AudioDeviceID devid);
 
 #endif
