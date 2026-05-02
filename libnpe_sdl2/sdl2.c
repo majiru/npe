@@ -551,6 +551,7 @@ SDL_Surface *
 SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32 bm, Uint32 am)
 {
 	SDL_Surface *s;
+	Memimage *m;
 	int n;
 	ulong chan;
 
@@ -562,24 +563,29 @@ SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32
 		return nil;
 	}
 	n = w*h*bpp/8;
-	if((s = calloc(1, sizeof(*s))) == nil){
-		werrstr("SDL_CreateRGBSurface: memory");
+	if((s = calloc(1, sizeof(*s))) == nil)
 		return nil;
-	}
-	s->format = calloc(1, sizeof(SDL_PixelFormat));
+	if((s->format = calloc(1, sizeof(SDL_PixelFormat))) == nil)
+		goto err;
 	s->format->BytesPerPixel = bpp/8;
 	s->format->format = chan2pixel(chan);
 	if(chan == CMAP8){
-		s->i = allocmemimage(Rect(0,0,w,h), screen->chan);
-		s->format->palette = calloc(1, sizeof(SDL_Palette));
+		if((s->pixels = calloc(1, n)) == nil)
+			goto err;
+		if((s->format->palette = calloc(1, sizeof(SDL_Palette))) == nil)
+			goto err;
+		if((s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256)) == nil)
+			goto err;
 		s->format->palette->ncolors = 256;
-		s->format->palette->colors = calloc(1, sizeof(SDL_Color) * 256);
-		s->pixels = calloc(1, n);
+		if((s->i = m = allocmemimage(Rect(0,0,w,h), screen->chan)) == nil)
+			goto err;
+		s->flags |= SFpreallocpal;
 	}else{
-		s->i = allocmemimage(Rect(0,0,w,h), chan);
-		s->pixels = ((Memimage*)s->i)->data->bdata;
+		if((s->i = m = allocmemimage(Rect(0,0,w,h), chan)) == nil)
+			goto err;
+		s->pixels = m->data->bdata;
 	}
-	
+
 	s->w = w;
 	s->h = h;
 	s->pitch = w*bpp/8;
@@ -590,6 +596,15 @@ SDL_CreateRGBSurface(Uint32, int w, int h, int bpp, Uint32 rm, Uint32 gm, Uint32
 	s->n = n;
 
 	return s;
+err:
+	if(chan == CMAP8)
+		free(s->pixels);
+	if(s->format->palette != nil)
+		free(s->format->palette->colors);
+	free(s->format->palette);
+	free(s->format);
+	free(s);
+	return nil;
 }
 
 SDL_Surface *
@@ -666,9 +681,13 @@ SDL_AllocPalette(int ncolors)
 {
 	SDL_Palette *p;
 
-	p = malloc(sizeof(*p));
+	if((p = malloc(sizeof(*p))) == nil)
+		return nil;
+	if((p->colors = mallocz(sizeof(SDL_Color)*ncolors, 1)) == nil){
+		free(p);
+		return nil;
+	}
 	p->ncolors = ncolors;
-	p->colors = mallocz(sizeof(SDL_Color)*ncolors, 1);
 	return p;
 }
 
@@ -686,6 +705,11 @@ SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcol
 int
 SDL_SetSurfacePalette(SDL_Surface *s, SDL_Palette *palette)
 {
+	if(s->flags & SFpreallocpal){
+		free(s->format->palette->colors);
+		free(s->format->palette);
+		s->flags &= ~SFpreallocpal;
+	}
 	s->format->palette = palette;
 	return 0;
 }
@@ -800,11 +824,23 @@ SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst, con
 }
 
 void
-SDL_FreeSurface(SDL_Surface *surface)
+SDL_FreeSurface(SDL_Surface *s)
 {
-	freememimage(surface->i);
-	memset(surface, 0, sizeof(surface));
-	free(surface);
+	Memimage *m;
+
+	m = s->i;
+	if(m == nil)
+		return;
+	freememimage(m);
+	if(s->pixels != m->data->bdata)
+		free(s->pixels);
+	if(s->format->palette != nil && s->flags & SFpreallocpal){
+		free(s->format->palette);
+		free(s->format->palette->colors);
+	}
+	free(s->format);
+	memset(s, 0, sizeof *s);
+	free(s);
 }
 
 void
