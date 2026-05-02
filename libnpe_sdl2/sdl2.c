@@ -12,6 +12,7 @@ struct SDL_Renderer {
 
 struct SDL_Texture {
 	Memimage *m;
+	Memimage *mod;
 	SDL_BlendMode blend;
 };
 
@@ -486,21 +487,68 @@ SDL_UpdateTexture(SDL_Texture *t, SDL_Rect *re, void *pixels, int pitch)
 }
 
 int
-SDL_SetTextureAlphaMod(SDL_Texture *t, Uint8 alpha)
+SDL_SetTextureAlphaMod(SDL_Texture *t, Uint8 a)
 {
-	/* FIXME */
-	USED(t, alpha);
+	int w, h;
+	u8int sa;
+	u32int c, *s, *e;
+	Point p;
+	Memimage *i;
+	Rectangle ir;
 
-	return -1;
+	ir = t->m->r;
+	if(t->mod == nil){
+		if((t->mod = allocmemimage(ir, ARGB32)) == nil)	/* FIXME */
+			return -1;
+	}
+	memimagedraw(t->mod, ir, t->m, ZP, nil, ZP, S);
+	i = t->mod;
+	w = Dx(ir);
+	h = Dy(ir);
+	p = ZP;
+	for(; p.y<h; p.y++){
+		s = (u32int *)byteaddr(i, p);
+		for(e=s+w; s<e; s++){
+			c = *s;
+			sa = (c >> 24 & 0xff) * (a / 255.0);
+			*s = sa << 24 | c & 0xffffff;
+		}
+	}
+	return 0;
 }
 
 int
 SDL_SetTextureColorMod(SDL_Texture *t, Uint8 r, Uint8 g, Uint8 b)
 {
-	/* FIXME */
-	USED(t, r, g, b);
+	int w, h;
+	u8int u[4];
+	u32int c, *s, *e;
+	Point p;
+	Memimage *i;
+	Rectangle ir;
 
-	return -1;
+	ir = t->m->r;
+	if(t->mod == nil){
+		if((t->mod = allocmemimage(ir, ARGB32)) == nil)	/* FIXME */
+			return -1;
+	}
+	memimagedraw(t->mod, ir, t->m, ZP, nil, ZP, S);
+	i = t->mod;
+	w = Dx(ir);
+	h = Dy(ir);
+	p = ZP;
+	for(; p.y<h; p.y++){
+		s = (u32int *)byteaddr(i, p);
+		for(e=s+w; s<e; s++){
+			c = *s;
+			u[0] = c >> 24;
+			u[1] = (c >> 16 & 0xff) * (r / 255.0);
+			u[2] = (c >> 8 & 0xff) * (g / 255.0);
+			u[3] = (c & 0xff) * (b / 255.0);
+			*s = u[0] << 24 | u[1] << 16 | u[2] << 8 | u[3];
+		}
+	}
+	return 0;
 }
 
 int
