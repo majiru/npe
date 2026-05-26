@@ -1,7 +1,7 @@
 </$objtype/mkfile
 
 LIB=/$objtype/lib/libnpe_sdl3.a
-CFLAGS=$CFLAGS -p -I/sys/include/npe -I../libnpe -D__plan9__ -D__${objtype}__
+CFLAGS=$CFLAGS -p -I../include/npe -I../libnpe -D__plan9__ -D__${objtype}__
 
 HFILES=\
 	_sdl.h\
