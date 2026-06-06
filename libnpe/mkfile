@@ -74,11 +74,14 @@ OFILES=\
 	strnlen.$O\
 	strtok.$O\
 	system.$O\
+	towlower.$O\
+	towupper.$O\
 	trunc.$O\
 	unlink.$O\
 	usleep.$O\
 	utime.$O\
 	wait.$O\
+	wctomb.$O\
 
 UPDATE=\
 	mkfile\
