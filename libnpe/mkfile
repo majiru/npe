@@ -64,6 +64,7 @@ OFILES=\
 	rename.$O\
 	round.$O\
 	setenv.$O\
+	setlocale.$O\
 	sigaction.$O\
 	sigemptyset.$O\
 	stat.$O\
