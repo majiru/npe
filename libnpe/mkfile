@@ -49,6 +49,7 @@ OFILES=\
 	ldexpf.$O\
 	log1p.$O\
 	localtime.$O\
+	localeconv.$O\
 	log2.$O\
 	lrint.$O\
 	lrintf.$O\
