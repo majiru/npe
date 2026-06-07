@@ -665,6 +665,8 @@ SDL_CreateRGBSurfaceFrom(void *pixels, int w, int h, int bpp, int pitch, Uint32 
 	if((s = SDL_CreateRGBSurface(0, w, h, bpp, rm, gm, bm, am)) == nil)
 		return nil;
 
+	if(pixels == nil)
+		return s;
 	n = w*bpp/8;
 	for(y = 0, p = pixels; y < h; y++, p += pitch)
 		memmove(s->pixels + y*n, p, n);
