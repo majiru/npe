@@ -56,6 +56,8 @@ int SDL_GetNumAudioDevices(int);
 
 void SDL_LockAudioDevice(SDL_AudioDeviceID);
 void SDL_UnlockAudioDevice(SDL_AudioDeviceID);
+void SDL_LockAudio(void);
+void SDL_UnlockAudio(void);
 
 SDL_AudioDeviceID SDL_OpenAudioDevice(char *, int, SDL_AudioSpec *, SDL_AudioSpec *, u32int);
 void SDL_PauseAudioDevice(SDL_AudioDeviceID, SDL_bool);

@@ -76,6 +76,18 @@ SDL_UnlockAudioDevice(SDL_AudioDeviceID id)
 	unlock(&au[id]);
 }
 
+void
+SDL_LockAudio(void)
+{
+	lock(&au[1]);
+}
+
+void
+SDL_UnlockAudio(void)
+{
+	unlock(&au[1]);
+}
+
 static void
 audiothread(void *p)
 {
