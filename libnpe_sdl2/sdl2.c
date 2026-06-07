@@ -1948,6 +1948,31 @@ SDL_JoystickGetButton(SDL_Joystick *js, int button)
 	return 0;
 }
 
+SDL_JoystickGUID
+SDL_JoystickGetDeviceGUID(int device_index)
+{
+	SDL_JoystickGUID ret;
+	USED(device_index);
+	memset(&ret, 0, sizeof ret);
+	return ret;
+}
+
+SDL_JoystickGUID
+SDL_JoystickGetGUIDFromString(char *pchGUID)
+{
+	SDL_JoystickGUID ret;
+	USED(pchGUID);
+	memset(&ret, 0, sizeof ret);
+	return ret;
+}
+
+void
+SDL_JoystickGetGUIDString(SDL_JoystickGUID guid, char *pszGUID, int cbGUID)
+{
+	USED(guid);
+	memset(pszGUID, '0', cbGUID);
+}
+
 int
 SDL_SetRelativeMouseMode(SDL_bool enabled)
 {
