@@ -689,7 +689,7 @@ SDL_CreateRGBSurfaceWithFormat(Uint32 flags, int w, int h, int fbpp, Uint32 fmt)
 	chan2mask(chan, &bpp, &rm, &gm, &bm, &am);
 	if(bpp != fbpp && fbpp != 0)
 		sysfatal("FIXME SDL_CreateRGBSurfaceWithFormat passes wrong bpp for format: %d not %d", fbpp, bpp);
-	if((s = SDL_CreateRGBSurface(flags, w, h, bpp, rm, bm, gm, am)) == nil)
+	if((s = SDL_CreateRGBSurface(flags, w, h, bpp, rm, gm, bm, am)) == nil)
 		return nil;
 	return s;
 }
