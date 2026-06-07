@@ -2013,35 +2013,6 @@ SDL_GetRelativeMouseState(int *x, int *y)
 	return b;
 }
 
-SDL_mutex*
-SDL_CreateMutex(void)
-{
-	SDL_mutex *m;
-
-	m = mallocz(sizeof(*m), 1);
-	return m;
-}
-
-void
-SDL_DestroyMutex(SDL_mutex *m)
-{
-	free(m);
-}
-
-int
-SDL_LockMutex(SDL_mutex *m)
-{
-	lock(&m->l);
-	return 0;
-}
-
-int
-SDL_UnlockMutex(SDL_mutex *m)
-{
-	unlock(&m->l);
-	return 0;
-}
-
 void
 SDL_SetModState(SDL_Keymod modstate)
 {

@@ -210,12 +210,6 @@ int SDL_RenderSetIntegerScale(SDL_Renderer *r, SDL_bool enable);
 int SDL_GetNumVideoDisplays(void);
 int SDL_SetRenderTarget(SDL_Renderer *renderer, SDL_Texture *texture);
 void SDL_SetModState(SDL_Keymod modstate);
-SDL_mutex* SDL_CreateMutex(void);
-void SDL_DestroyMutex(SDL_mutex*);
-int SDL_LockMutex(SDL_mutex*);
-int SDL_UnlockMutex(SDL_mutex*);
-#define SDL_mutexV(x) SDL_UnlockMutex(x)
-#define SDL_mutexP(x) SDL_LockMutex(x)
 int SDL_FillRect(SDL_Surface *dst, const SDL_Rect *rect, Uint32 color);
 SDL_Palette *SDL_AllocPalette(int ncolors);
 int SDL_SetPaletteColors(SDL_Palette *palette, const SDL_Color *colors, int firstcolor, int ncolors);
@@ -226,6 +220,8 @@ int SDL_SoftStretch(SDL_Surface *src, const SDL_Rect *srcrect, SDL_Surface *dst,
 int SDL_LockTexture(SDL_Texture *texture, const SDL_Rect *rect, void **pixels, int *pitch);
 int SDL_UnlockTexture(SDL_Texture *texture);
 int SDL_GetWindowBordersSize(SDL_Window *window, int *top, int *left, int *bot, int *right);
+
+#include <SDL2/SDL_mutex.h>
 
 #define SDL_min(x, y) (((x) < (y)) ? (x) : (y))
 #define SDL_max(x, y) (((x) > (y)) ? (x) : (y))

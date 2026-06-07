@@ -16,6 +16,7 @@ OFILES=\
 	sdl2.$O\
 	mixer.$O\
 	threads.$O\
+	mutex.$O\
 
 UPDATE=\
 	mkfile\
