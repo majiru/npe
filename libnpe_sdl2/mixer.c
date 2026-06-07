@@ -49,6 +49,12 @@ Mix_OpenAudio(int freq, Uint16 format, int nch, int chunk)
 	return 0;
 }
 
+int
+Mix_OpenAudioDevice(int freq, Uint16 format, int nch, int chunk, char*, int)
+{
+	return Mix_OpenAudio(freq, format, nch, chunk);
+}
+
 char*
 Mix_GetError(void)
 {

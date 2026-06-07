@@ -23,6 +23,7 @@ typedef void (*Mix_EffectDone_t)(int chan, void *udata);
 typedef void (*Mix_MixCallback)(void *udata, Uint8 *stream, int len);
 
 int Mix_OpenAudio(int,Uint16,int,int);
+int Mix_OpenAudioDevice(int,Uint16,int,int,char*,int);
 char* Mix_GetError(void);
 int Mix_RegisterEffect(int,Mix_EffectFunc_t,Mix_EffectDone_t,void*);
 Mix_Chunk* Mix_QuickLoad_RAW(Uint8*, Uint32);
