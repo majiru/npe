@@ -86,7 +86,8 @@ Mix_RegisterEffect(int chan, Mix_EffectFunc_t f, Mix_EffectDone_t d, void *arg)
 		return -1;
 	}
 	n = SDL_OpenAudioDevice(nil, 0, as, nil, 0);
-	assert(n >= 0);
+	if(n == 0)
+		return -1;
 	SDL_PauseAudioDevice(n, 0);
 	return 1;
 }
