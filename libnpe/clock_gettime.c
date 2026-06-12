@@ -23,3 +23,9 @@ clock_gettime(clockid_t clockid, struct timespec *tp)
 
 	return 0;
 }
+
+clock_t
+clock(void)
+{
+	return cputime();
+}
