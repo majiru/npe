@@ -39,3 +39,12 @@ sigaction(int, struct sigaction *act, struct sigaction *)
 		atnotify(handler, 0);
 	}
 }
+
+sa_handler
+signal(int sig, sa_handler handler)
+{
+	struct sigaction s;
+	s.sa_handler = handler;
+	sigaction(sig, &s, nil);
+	return SIG_DFL;
+}

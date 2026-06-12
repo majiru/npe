@@ -18,6 +18,8 @@ enum {
 
 typedef u64int sigset_t;
 
+typedef int sig_atomic_t;
+
 typedef void (*sa_handler)(int);
 
 struct sigaction {
@@ -29,6 +31,7 @@ struct sigaction {
 extern sa_handler SIG_DFL, SIG_IGN;
 
 void sigaction(int, struct sigaction *, struct sigaction *);
+sa_handler signal(int, sa_handler);
 int sigemptyset(sigset_t *set);
 
 #endif
