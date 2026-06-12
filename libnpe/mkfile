@@ -27,6 +27,7 @@ OFILES=\
 	getopt.$O\
 	getopt_long.$O\
 	exp2.$O\
+	fenv.$O\
 	fmax.$O\
 	fstatat.$O\
 	ftruncate.$O\
